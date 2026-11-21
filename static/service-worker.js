@@ -1,10 +1,11 @@
-// VoicePro TTS — Service Worker v1.0
+// VoicePro TTS — Service Worker v2.0
 // Caches static assets for offline/fast loading
 
-const CACHE_NAME = 'voicepro-v1';
+const CACHE_NAME = 'voicepro-v2.3';
 const STATIC_ASSETS = [
   '/',
-  '/static/manifest.json',
+  '/manifest.json',
+  '/static/favicon.png',
   '/favicon.png'
 ];
 

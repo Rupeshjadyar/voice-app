@@ -245,6 +245,7 @@
       margin-top: 1px;
     }
   </style>
+  <script src="/static/analytics.js" defer></script>
 </head>
 <body>
 
@@ -270,7 +271,7 @@
             <div class="nav-dropdown-icon" style="background:rgba(59,158,255,0.12);color:var(--a1);"><i class="fa-solid fa-microphone-lines"></i></div>
             <div class="nav-dropdown-text">
               <span class="nav-dropdown-title">Text to Speech (AI TTS)</span>
-              <span class="nav-dropdown-desc">100+ languages & natural neural AI voices</span>
+              <span class="nav-dropdown-desc">104 language and locale options; voices vary by option</span>
             </div>
           </a>
           <a href="/audio-editor" class="nav-dropdown-item">
@@ -283,23 +284,23 @@
           <a href="/voice-cloning" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(219,39,119,0.12);color:var(--a3);"><i class="fa-solid fa-dna"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">AI Voice Cloning <span class="nav-dropdown-badge">PRO</span></span>
-              <span class="nav-dropdown-desc">Clone any voice in any language with auto detect</span>
+              <span class="nav-dropdown-title">Voice Sample Matching</span>
+              <span class="nav-dropdown-desc">Try an experimental voice sample feature; provider and language support vary.</span>
             </div>
           </a>
-          <a href="/tts/" class="nav-dropdown-item">
+          <a href="/#app" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(16,185,129,0.12);color:var(--ok);"><i class="fa-solid fa-globe"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">All Languages Directory</span>
-              <span class="nav-dropdown-desc">Browse regional & global dialect engines</span>
+              <span class="nav-dropdown-title">Available Languages</span>
+              <span class="nav-dropdown-desc">Browse supported language and locale options.</span>
             </div>
           </a>
         </div>
       </div>
 
       <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info"></i>About</a>
-      <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper"></i>Blog</a>
-      <a href="/tts/" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
+      <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper"></i>How to use</a>
+      <a href="/#app" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
       <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:5px;"></i>Contact</a>
       <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:5px;"></i>Privacy</a>
       <a href="/terms" class="nav-btn nav-active"><i class="fa-solid fa-file-contract" style="margin-right:5px;"></i>Terms</a>
@@ -307,7 +308,7 @@
         <i class="fa-solid fa-moon"></i>
       </button>
     </div>
-    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;" aria-label="Toggle navigation">
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" style="background:none;border:none;color:var(--muted);font-size:1.2rem;">
       <i class="fa-solid fa-bars"></i>
     </button>
   </div>
@@ -315,11 +316,11 @@
     <div style="font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:6px 12px 2px;">⚡ All Audio Tools</div>
     <a href="/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-microphone-lines" style="color:var(--a1);"></i>Text to Speech (AI TTS)</a>
     <a href="/audio-editor" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-sliders" style="color:var(--a2);"></i>Audio Editor Studio</a>
-    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>AI Voice Cloning <span style="font-size:0.62rem;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;padding:1px 5px;border-radius:100px;margin-left:6px;font-weight:700;">PRO</span></a>
-    <a href="/tts/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>All Languages TTS</a>
+    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>Voice Sample Matching</a>
+    <a href="/#app" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>Available Languages</a>
     <div style="height:1px;background:var(--border);margin:4px 0;"></div>
     <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info"></i>About</a>
-    <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper"></i>Blog</a>
+    <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper"></i>How to use</a>
     <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset"></i>Contact</a>
     <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved"></i>Privacy Policy</a>
     <a href="/terms" class="nav-btn nav-active"><i class="fa-solid fa-file-contract"></i>Terms of Service</a>
@@ -330,312 +331,37 @@
 </nav>
 <div style="height:60px;"></div>
 
-<div class="content-wrap">
+<main class="content-wrap">
+  <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;margin-bottom:8px;"><span class="tg">Terms of Service</span></h1>
+  <p style="color:var(--muted);font-size:.88rem;margin-bottom:28px;">Last updated: <time datetime="2026-11-15">15 November 2026</time></p>
+  <div class="highlight-box">These terms describe the current VoicePro text-to-speech studio and experimental voice sample feature. Features, language availability, provider support and limits may change.</div>
+  <section class="policy-section">
+    <h2>Using VoicePro</h2>
+    <p>VoicePro provides browser tools for text-to-speech generation and audio editing. Speech generation supports up to 5,000 characters per request. The service offers language and locale choices, voice options and speech controls; availability and results vary by language and provider. The voice sample matching feature is experimental.</p>
+    <p>You are responsible for the text and recordings you submit and for ensuring you have permission to use them. Do not submit another person's voice sample without their permission.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Acceptable use</h2>
+    <p>Do not use VoicePro to create unlawful, fraudulent, harassing or deceptive content, or to impersonate someone in a way that misleads or harms others. Do not infringe another person's copyright, privacy or other rights.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Generated audio and provider terms</h2>
+    <p>VoicePro does not grant rights owned by third-party speech providers or by the owners of text and recordings you submit. Before publishing or using generated audio commercially, check the applicable provider terms and obtain any rights or permissions required for your use. No blanket commercial-use or ownership guarantee is made by this site.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Availability and limits</h2>
+    <p>The service is provided on a best-effort basis. Voice availability, output quality, file formats, upload limits and provider response times can vary. The site may change, suspend or discontinue a feature and cannot guarantee uninterrupted service or error-free output.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Third-party services</h2>
+    <p>Speech generation, advertising, hosting and contact handling may rely on third-party providers. Their own terms, privacy notices, availability and content rules apply when you use those features.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Changes and contact</h2>
+    <p>These terms may be updated as the service changes. The date above shows the latest revision. Questions can be sent using the <a href="/contact">Contact page</a>.</p>
+  </section>
+</main>
 
-  <!-- HERO -->
-  <div style="margin-bottom:36px;">
-    <div class="badge"><i class="fa-solid fa-file-contract" style="margin-right:5px;"></i>Legal Document</div>
-    <h1 style="font-size:clamp(2rem,5vw,2.8rem);font-weight:800;margin-bottom:12px;">
-      Terms of <span class="tg">Service</span>
-    </h1>
-    <p style="color:var(--muted);font-size:.95rem;line-height:1.75;">
-      Last updated: <strong style="color:var(--txt);">January 1, 2026</strong> &nbsp;&bull;&nbsp; Effective immediately upon use of VoicePro TTS Studio.
-    </p>
-  </div>
-
-  <!-- SUMMARY BOX -->
-  <div class="highlight-box">
-    <p style="font-weight:700;color:var(--txt);font-family:'Syne',sans-serif;margin-bottom:10px;">
-      <i class="fa-solid fa-circle-check" style="color:var(--ok);margin-right:8px;"></i>The Short Version (Plain English)
-    </p>
-    <ul style="list-style:none;padding:0;">
-      <li style="color:var(--txt2);font-size:.9rem;line-height:1.75;padding:4px 0 4px 20px;position:relative;">
-        <span style="position:absolute;left:0;color:var(--ok);">✓</span> VoicePro is 100% free. No hidden charges, no premium tier.
-      </li>
-      <li style="color:var(--txt2);font-size:.9rem;line-height:1.75;padding:4px 0 4px 20px;position:relative;">
-        <span style="position:absolute;left:0;color:var(--ok);">✓</span> Audio you generate is entirely yours — use it commercially on YouTube, podcasts, e-learning, anywhere.
-      </li>
-      <li style="color:var(--txt2);font-size:.9rem;line-height:1.75;padding:4px 0 4px 20px;position:relative;">
-        <span style="position:absolute;left:0;color:var(--ok);">✓</span> We do not store your text or generated audio.
-      </li>
-      <li style="color:var(--txt2);font-size:.9rem;line-height:1.75;padding:4px 0 4px 20px;position:relative;">
-        <span style="position:absolute;left:0;color:#f87171;">✗</span> Don't use VoicePro to create illegal, harmful, deceptive, or abusive content.
-      </li>
-      <li style="color:var(--txt2);font-size:.9rem;line-height:1.75;padding:4px 0 4px 20px;position:relative;">
-        <span style="position:absolute;left:0;color:#f87171;">✗</span> Service is provided "as is" — we don't guarantee 100% uptime.
-      </li>
-    </ul>
-  </div>
-
-  <!-- TABLE OF CONTENTS -->
-  <div class="toc">
-    <h3><i class="fa-solid fa-list" style="margin-right:7px;"></i>Contents</h3>
-    <div class="toc-grid">
-      <a href="#s1" class="toc-link"><span>01</span> Acceptance of Terms</a>
-      <a href="#s2" class="toc-link"><span>02</span> Service Description</a>
-      <a href="#s3" class="toc-link"><span>03</span> Permitted Use</a>
-      <a href="#s4" class="toc-link"><span>04</span> Prohibited Use</a>
-      <a href="#s5" class="toc-link"><span>05</span> Your Content & Ownership</a>
-      <a href="#s6" class="toc-link"><span>06</span> Intellectual Property</a>
-      <a href="#s7" class="toc-link"><span>07</span> Service Availability</a>
-      <a href="#s8" class="toc-link"><span>08</span> Disclaimer of Warranties</a>
-      <a href="#s9" class="toc-link"><span>09</span> Limitation of Liability</a>
-      <a href="#s10" class="toc-link"><span>10</span> Third-Party Services</a>
-      <a href="#s11" class="toc-link"><span>11</span> Children's Safety</a>
-      <a href="#s12" class="toc-link"><span>12</span> Changes to Terms</a>
-      <a href="#s13" class="toc-link"><span>13</span> Governing Law</a>
-      <a href="#s14" class="toc-link"><span>14</span> Contact Us</a>
-    </div>
-  </div>
-
-  <!-- SECTION 1 -->
-  <div id="s1" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(59,158,255,0.12);"><i class="fa-solid fa-handshake" style="color:var(--a1);"></i></div>
-      1. Acceptance of Terms
-    </h2>
-    <p>By accessing or using VoicePro TTS Studio ("the Service", "VoicePro") at <strong style="color:var(--a1);">texttoaudiomp3.site</strong>, you confirm that you have read, understood, and agree to be bound by these Terms of Service ("Terms").</p>
-    <p>If you do not agree to any part of these Terms, please discontinue use of the Service immediately. These Terms apply to all visitors, users, and anyone who accesses or uses the Service in any way.</p>
-    <p>Using the Service constitutes your full acceptance of these Terms. We recommend saving or printing a copy of these Terms for your records.</p>
-  </div>
-
-  <!-- SECTION 2 -->
-  <div id="s2" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(59,158,255,0.12);"><i class="fa-solid fa-microphone-lines" style="color:var(--a1);"></i></div>
-      2. Service Description
-    </h2>
-    <p>VoicePro TTS Studio is a free, browser-based AI text-to-speech platform. The Service enables users to convert written text into natural-sounding audio using Microsoft's Azure Neural TTS engine. Core features include:</p>
-    <ul>
-      <li>Text-to-speech conversion in <strong>100+ languages</strong> including all major Indian regional languages</li>
-      <li>Selection of 100+ neural <strong>voice characters</strong> with per-voice speed and pitch presets</li>
-      <li>16 <strong>speaking styles</strong> including Newscast, Documentary, Cheerful, Poetry, and more</li>
-      <li>Download of generated audio as <strong>MP3</strong> (compressed) or <strong>WAV</strong> (uncompressed studio quality)</li>
-    </ul>
-    <p>The Service is completely free of charge. No account, subscription, or payment of any kind is required. We reserve the right to modify or discontinue any feature of the Service at any time.</p>
-  </div>
-
-  <!-- SECTION 3 -->
-  <div id="s3" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(61,214,140,0.12);"><i class="fa-solid fa-circle-check" style="color:var(--ok);"></i></div>
-      3. Permitted Use
-    </h2>
-    <p>You are expressly permitted to use VoicePro and the audio you generate for both personal and commercial purposes, including:</p>
-    <ul class="allowed-list">
-      <li><strong>YouTube videos</strong> — monetised channels, faceless content, educational and entertainment videos</li>
-      <li><strong>Podcasts and audio shows</strong> — intros, outros, narration, ad reads, full episode narration</li>
-      <li><strong>E-learning and online courses</strong> — SCORM packages, LMS content, tutorial narration, multilingual audio</li>
-      <li><strong>Business and marketing</strong> — IVR recordings, product announcements, explainer videos, ad narration</li>
-      <li><strong>Social media content</strong> — Instagram Reels, TikTok videos, YouTube Shorts, Facebook videos</li>
-      <li><strong>Accessibility tools</strong> — screen reader content, document-to-audio conversion, assistive apps</li>
-      <li><strong>App and software development</strong> — prototypes, voice UI testing, chatbot audio, demo content</li>
-      <li><strong>Personal and creative projects</strong> — stories, poems, personal videos, non-commercial creative work</li>
-    </ul>
-    <p style="margin-top:10px;">VoicePro claims <strong style="color:var(--ok);">zero ownership</strong> over audio you generate. No attribution to VoicePro is required.</p>
-  </div>
-
-  <!-- SECTION 4 -->
-  <div id="s4" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(248,113,113,0.12);"><i class="fa-solid fa-ban" style="color:#f87171;"></i></div>
-      4. Prohibited Use
-    </h2>
-    <p>You must not use VoicePro to create, distribute, or facilitate content that is:</p>
-    <ul class="denied-list">
-      <li><strong>Defamatory or harassing</strong> — targeting, threatening, or harming specific individuals or groups</li>
-      <li><strong>Fraudulent or deceptive</strong> — scams, phishing, fake testimonials, or misleading impersonation</li>
-      <li><strong>Illegal</strong> — violating any applicable law, regulation, or court order in any jurisdiction</li>
-      <li><strong>Hateful</strong> — inciting violence, discrimination, or hatred based on race, ethnicity, religion, gender, disability, or other protected characteristics</li>
-      <li><strong>Spam or robocall content</strong> — unsolicited bulk messaging, automated calls, or SMS spam</li>
-      <li><strong>Intellectual property infringing</strong> — reproducing copyrighted texts, lyrics, scripts, or books you do not have rights to use</li>
-      <li><strong>Adult or explicit content</strong> — pornographic, sexually explicit, or obscene material</li>
-      <li><strong>Harmful impersonation</strong> — creating audio designed to deceive listeners into believing they are hearing a real person speaking in a way that causes harm</li>
-    </ul>
-    <p style="margin-top:10px;">We reserve the right to restrict or permanently block access to any user or IP address in violation of these prohibitions, without prior notice and without liability.</p>
-  </div>
-
-  <!-- SECTION 5 -->
-  <div id="s5" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(124,95,230,0.12);"><i class="fa-solid fa-user-shield" style="color:var(--a2);"></i></div>
-      5. Your Content and Ownership
-    </h2>
-    <p>You retain full ownership of all text you submit to VoicePro and all audio files you generate using the Service.</p>
-    <p>By submitting text, you grant VoicePro a temporary, limited, non-exclusive licence to process your text solely for the purpose of generating the audio you requested. This licence ends immediately after audio delivery. Your text is never stored, analysed, sold, or used for any other purpose.</p>
-    <p>You represent and warrant that you have the necessary rights or permissions to submit any text you input, and that doing so does not infringe the intellectual property rights of any third party.</p>
-    <p>You are solely responsible for the content you generate and all consequences arising from how you use it. VoicePro accepts no liability for misuse of generated audio.</p>
-  </div>
-
-  <!-- SECTION 6 -->
-  <div id="s6" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(124,95,230,0.12);"><i class="fa-solid fa-copyright" style="color:var(--a2);"></i></div>
-      6. Intellectual Property — VoicePro
-    </h2>
-    <p>The VoicePro TTS Studio website, its design, code, branding, logo, blog content, and all other original materials are owned by VoicePro TTS Studio and are protected by applicable intellectual property laws.</p>
-    <p>You may not copy, reproduce, distribute, modify, or create derivative works of VoicePro's website content or branding without prior written permission.</p>
-    <p>The underlying neural voice synthesis technology is developed and owned by <strong style="color:var(--txt);">Microsoft Corporation</strong> (Azure Cognitive Services / Edge TTS). Microsoft's own intellectual property terms apply to the voice technology. Large-scale commercial or programmatic deployment of Microsoft's neural voices may require a direct licensing agreement with Microsoft.</p>
-  </div>
-
-  <!-- SECTION 7 -->
-  <div id="s7" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(251,191,36,0.12);"><i class="fa-solid fa-server" style="color:#fbbf24;"></i></div>
-      7. Service Availability
-    </h2>
-    <p>VoicePro is provided on a best-effort basis. We aim to maintain high availability but do not guarantee that the Service will be available at all times. The Service may be temporarily unavailable due to:</p>
-    <ul>
-      <li>Scheduled maintenance or updates</li>
-      <li>Unplanned technical issues or outages</li>
-      <li>Issues with upstream third-party services (Microsoft Azure, Cloudflare CDN)</li>
-      <li>Force majeure events beyond our reasonable control</li>
-    </ul>
-    <p>We reserve the right to modify, suspend, or permanently discontinue any part of the Service at any time without prior notice and without liability to you.</p>
-  </div>
-
-  <!-- SECTION 8 -->
-  <div id="s8" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(233,79,163,0.12);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--a3);"></i></div>
-      8. Disclaimer of Warranties
-    </h2>
-    <p>THE SERVICE IS PROVIDED <strong style="color:var(--txt);">"AS IS"</strong> AND <strong style="color:var(--txt);">"AS AVAILABLE"</strong> WITHOUT ANY WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, OR NON-INFRINGEMENT.</p>
-    <p>VoicePro does not warrant that:</p>
-    <ul>
-      <li>The Service will meet your specific requirements or expectations</li>
-      <li>Generated audio will be error-free or meet any quality standard</li>
-      <li>All languages and voices will produce perfectly accurate pronunciation in all cases</li>
-      <li>The Service will be continuously available, secure, or free from bugs</li>
-    </ul>
-    <p>You assume full responsibility for evaluating whether the Service is suitable for your intended use.</p>
-  </div>
-
-  <!-- SECTION 9 -->
-  <div id="s9" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(233,79,163,0.12);"><i class="fa-solid fa-shield" style="color:var(--a3);"></i></div>
-      9. Limitation of Liability
-    </h2>
-    <p>To the maximum extent permitted by applicable law, VoicePro TTS Studio and its operators shall not be liable for any:</p>
-    <ul>
-      <li>Direct, indirect, incidental, or consequential damages of any kind</li>
-      <li>Loss of profits, revenue, data, or business opportunities</li>
-      <li>Damages arising from your use of or inability to use the Service</li>
-      <li>Damages arising from errors, interruptions, or defects in generated audio</li>
-      <li>Actions or content of third-party services integrated with VoicePro</li>
-    </ul>
-    <p>Since the Service is provided free of charge, our total aggregate liability to you for any claims arising from these Terms or use of the Service shall not exceed <strong style="color:var(--txt);">zero</strong>.</p>
-  </div>
-
-  <!-- SECTION 10 -->
-  <div id="s10" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(59,158,255,0.12);"><i class="fa-solid fa-link" style="color:var(--a1);"></i></div>
-      10. Third-Party Services
-    </h2>
-    <p>VoicePro integrates the following third-party services. Their respective terms and privacy policies apply:</p>
-
-    <table>
-      <tr>
-        <th>Service</th>
-        <th>Purpose</th>
-        <th>Provider Policy</th>
-      </tr>
-      <tr>
-        <td><strong>Microsoft Azure Neural TTS</strong></td>
-        <td>Voice audio synthesis engine</td>
-        <td><a href="https://privacy.microsoft.com" target="_blank" rel="noopener" style="color:var(--a1);">privacy.microsoft.com</a></td>
-      </tr>
-      <tr>
-        <td><strong>Google AdSense</strong></td>
-        <td>Advertisement display</td>
-        <td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--a1);">policies.google.com</a></td>
-      </tr>
-      <tr>
-        <td><strong>Google Fonts</strong></td>
-        <td>Web typography (Syne, DM Sans)</td>
-        <td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--a1);">policies.google.com</a></td>
-      </tr>
-      <tr>
-        <td><strong>Cloudflare CDN</strong></td>
-        <td>Static asset delivery (Font Awesome, Tailwind)</td>
-        <td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" style="color:var(--a1);">cloudflare.com</a></td>
-      </tr>
-    </table>
-
-    <p>VoicePro is not responsible for the data practices, availability, or content of these third-party services.</p>
-
-    <div class="warn-box">
-      <strong style="color:var(--txt);"><i class="fa-solid fa-triangle-exclamation" style="color:#fbbf24;margin-right:6px;"></i>Note on Commercial Scale Use:</strong>
-      <p style="font-size:.87rem;margin-top:8px;margin-bottom:0;color:var(--txt2);">Free use of VoicePro is suitable for personal and standard commercial projects. However, large-scale or programmatic commercial deployment of Microsoft Azure Neural TTS voices (e.g., generating millions of audio files for a product) may require a direct licensing agreement with Microsoft. Review <a href="https://azure.microsoft.com/en-us/support/legal/" target="_blank" rel="noopener" style="color:var(--a1);">Microsoft's Azure licensing terms</a> for enterprise use cases.</p>
-    </div>
-  </div>
-
-  <!-- SECTION 11 -->
-  <div id="s11" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(61,214,140,0.12);"><i class="fa-solid fa-child" style="color:var(--ok);"></i></div>
-      11. Children's Safety
-    </h2>
-
-
-    
-    <p>VoicePro is not directed at or intended for use by children under the age of <strong style="color:var(--txt);">13 years</strong>. We do not knowingly collect personal information from children under 13.</p>
-    <p>If you are a parent or guardian and believe your child has used the Service or submitted personal information, please contact us immediately via our <a href="/contact" style="color:var(--a1);">Contact page</a> and we will take appropriate action.</p>
-    <p>Users aged 13–17 should use the Service only with parental supervision and consent.</p>
-  </div>
-
-  <!-- SECTION 12 -->
-  <div id="s12" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(59,158,255,0.12);"><i class="fa-solid fa-rotate" style="color:var(--a1);"></i></div>
-      12. Changes to These Terms
-    </h2>
-    <p>We reserve the right to update or revise these Terms of Service at any time. When we make changes, we will:</p>
-    <ul>
-      <li>Update the <strong>"Last updated"</strong> date at the top of this page</li>
-      <li>Post the revised Terms on this page immediately</li>
-      <li>For significant changes, display a notice on the VoicePro homepage</li>
-    </ul>
-    <p>Your continued use of the Service after any changes are posted constitutes your acceptance of the revised Terms. If you do not agree to the revised Terms, please stop using the Service.</p>
-    <p>We encourage you to review these Terms periodically to stay informed of any updates.</p>
-  </div>
-
-  <!-- SECTION 13 -->
-  <div id="s13" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(251,191,36,0.12);"><i class="fa-solid fa-scale-balanced" style="color:#fbbf24;"></i></div>
-      13. Governing Law and Jurisdiction
-    </h2>
-    <p>These Terms of Service shall be governed by and construed in accordance with the laws of <strong style="color:var(--txt);">India</strong>, without regard to its conflict of law principles.</p>
-    <p>Any disputes, claims, or controversies arising from or relating to these Terms or your use of the Service shall be subject to the exclusive jurisdiction of the competent courts of <strong style="color:var(--txt);">India</strong>.</p>
-    <p>If any provision of these Terms is found to be invalid or unenforceable by a court of competent jurisdiction, the remaining provisions shall continue in full force and effect.</p>
-  </div>
-
-  <!-- SECTION 14 -->
-  <div id="s14" class="policy-section">
-    <h2>
-      <div class="section-icon" style="background:rgba(61,214,140,0.12);"><i class="fa-solid fa-envelope" style="color:var(--ok);"></i></div>
-      14. Contact Us
-    </h2>
-    <p>For questions, concerns, or notices regarding these Terms of Service, please contact us:</p>
-    <a href="mailto:rupeshjadyar21@gmail.com" style="display:inline-flex;align-items:center;gap:9px;margin:12px 0 10px;background:rgba(59,158,255,0.08);border:1px solid rgba(59,158,255,0.22);border-radius:11px;padding:12px 20px;font-size:.9rem;color:var(--a1);transition:background .2s;" onmouseover="this.style.background='rgba(59,158,255,0.16)'" onmouseout="this.style.background='rgba(59,158,255,0.08)'">
-      <i class="fa-solid fa-at"></i> rupeshjadyar21@gmail.com
-    </a>
-    <p>Or use our <a href="/contact" style="color:var(--a1);">Contact form</a> — we typically respond within <strong style="color:var(--txt);">24–48 hours</strong> on working days (Monday–Friday, IST).</p>
-  </div>
-
-  <!-- CTA -->
-  <div class="cta-box">
-    <p style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;margin-bottom:8px;">Ready to generate AI voices for free?</p>
-    <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px;">No account needed. 100+ languages. Download MP3 or WAV instantly.</p>
-    <a href="/" style="display:inline-block;padding:13px 30px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;box-shadow:0 0 20px rgba(59,158,255,0.25);">
-      <i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i>Open Voice Studio
-    </a>
-  </div>
-
-</div>
 
 <footer class="site-footer">
   <div class="footer-inner">
@@ -646,8 +372,8 @@
       <p style="color:var(--muted);font-size:.82rem;">&copy; 2026 VoicePro TTS Studio. All rights reserved.</p>
     </div>
     <div class="footer-links">
-      <a href="/">Home</a><a href="/about">About</a><a href="/blog">Blog</a>
-      <a href="/tts/">Languages</a><a href="/contact">Contact</a>
+      <a href="/">Home</a><a href="/about">About</a><a href="/#studio-guide">How to use</a>
+      <a href="/#app">Languages</a><a href="/contact">Contact</a>
       <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
       <a href="/disclaimer">Disclaimer</a><a href="/cookies">Cookies</a>
     </div>
@@ -670,11 +396,35 @@ document.addEventListener('click', (e) => {
 });
 
 function toggleMobileMenu() {
-  const menu = document.getElementById('mobile-menu');
-  if (menu) {
-    menu.classList.toggle('active');
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu) return;
+    const isOpen = menu.classList.toggle('active');
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
   }
-}
+
+  function closeMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (menu) menu.classList.remove('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu || !trigger) return;
+    if (menu.contains(event.target) && event.target.closest('a, button')) {
+      closeMobileMenu();
+    } else if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+      closeMobileMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileMenu();
+  });
+
 </script>
 
 
@@ -700,21 +450,6 @@ function updateThemeIcons() {
 document.addEventListener('DOMContentLoaded', () => {
   updateThemeIcons();
 });
-</script>
-<!-- Cookie Consent Banner -->
-<div id="cookie-consent" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:10000;background:rgba(7,11,18,0.97);backdrop-filter:blur(12px);border-top:1px solid rgba(59,158,255,0.15);padding:18px 24px;">
-  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-    <p style="color:#dde4f0;font-size:.85rem;line-height:1.6;margin:0;flex:1;min-width:280px;font-family:'DM Sans',sans-serif;">🍪 We use cookies for analytics and personalized advertising (Google AdSense). By continuing to use this site, you consent to our use of cookies. <a href="/privacy" style="color:#3b9eff;text-decoration:underline;">Learn more</a></p>
-    <div style="display:flex;gap:10px;flex-shrink:0;">
-      <button onclick="acceptCookies()" style="padding:9px 22px;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;">Accept All</button>
-      <button onclick="rejectCookies()" style="padding:9px 22px;background:transparent;color:#b8c4d8;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Syne',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;">Reject Non-Essential</button>
-    </div>
-  </div>
-</div>
-<script>
-function acceptCookies(){localStorage.setItem('cookie_consent','accepted');document.getElementById('cookie-consent').style.display='none';}
-function rejectCookies(){localStorage.setItem('cookie_consent','rejected');document.getElementById('cookie-consent').style.display='none';}
-(function(){if(!localStorage.getItem('cookie_consent')){document.getElementById('cookie-consent').style.display='block';}})();
 </script>
 </body>
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse 104 Text to Speech Language Pages | VoicePro</title>
+  <meta name="description" content="Browse 104 text-to-speech language and regional pages. Open a language page to see locale details and start creating audio in the VoicePro studio.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.texttoaudiomp3.site/languages">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VoicePro TTS Studio">
+  <meta property="og:title" content="Browse 104 Text to Speech Language Pages | VoicePro">
+  <meta property="og:description" content="Browse language and regional voice options, check locale details, and open the matching text-to-speech studio.">
+  <meta property="og:url" content="https://www.texttoaudiomp3.site/languages">
+  <meta property="og:image" content="https://www.texttoaudiomp3.site/og-image.png">
+  <meta property="og:image:alt" content="VoicePro text-to-speech studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Browse 104 Text to Speech Language Pages | VoicePro">
+  <meta name="twitter:description" content="Browse language and regional voice options, check locale details, and open the matching text-to-speech studio.">
+  <meta name="twitter:image" content="https://www.texttoaudiomp3.site/og-image.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="/static/analytics.js" defer></script>
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light')}catch(_){document.documentElement.setAttribute('data-theme','light')}})();</script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/site-nav.css?v=4">
+  <style>
+    :root{color-scheme:light;--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#5d6b82;--line:#dfe5ef;--blue:#2563eb;--violet:#6d45d8;--soft:#eef3ff} :root[data-theme="dark"]{color-scheme:dark;--bg:#080d17;--card:#111a29;--text:#e6edf8;--muted:#9eacc1;--line:#263247;--blue:#60a5fa;--violet:#a78bfa;--soft:#17233b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.1),transparent 35%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}.wrap{width:min(1100px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid var(--line)}.top{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text);text-decoration:none}.top a:not(.brand){color:var(--blue);text-decoration:none}.hero{padding:42px 0 24px}.hero h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.04em;line-height:1.1;margin:0 0 12px}.hero p{color:var(--muted);max-width:730px}.search{width:100%;max-width:500px;padding:13px 15px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:inherit;margin:10px 0 22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0 0 50px}.lang-card{display:block;padding:17px;border:1px solid var(--line);background:var(--card);border-radius:15px;color:var(--text);text-decoration:none;transition:transform .15s,border-color .15s}.lang-card:hover{transform:translateY(-2px);border-color:var(--blue);text-decoration:none}.lang-card strong{display:block}.lang-card small{color:var(--muted)}.flag{font-size:1.25rem;margin-right:7px}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  {% include "partials/site_nav.html" %}
+  <main class="wrap">
+    <section class="hero"><h1>Text to speech in 104 languages and regional locales</h1><p>Choose a language page to see its locale, configured voice profiles when available, and a direct link that opens the studio with that language selected. Voice availability can vary by provider and may change.</p><label for="language-search"><strong>Find a language or country</strong></label><br><input class="search" id="language-search" type="search" placeholder="Search languages, locales, or countries" autocomplete="off"></section>
+    <section class="grid" id="language-list" aria-label="All language pages">
+      {% for item in languages %}<a class="lang-card" href="{{ item.url }}" data-search="{{ item.lang }} {{ item.country }} {{ item.code }} {{ item.native_name }}"><strong><span class="flag" aria-hidden="true">{{ item.flag }}</span>{{ item.lang }}</strong><small>{{ item.country }} · {{ item.code }} · {{ item.native_name }}</small></a>{% endfor %}
+    </section>
+    <p id="empty-state" hidden>No matching language pages. Try a language name, locale code, or country.</p>
+  </main>
+  <footer><div class="wrap"><a href="/blog">Guides</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/contact">Contact</a></div></footer>
+  <script>
+    const search = document.getElementById('language-search');
+    const cards = [...document.querySelectorAll('.lang-card')];
+    const emptyState = document.getElementById('empty-state');
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      cards.forEach(card => {
+        const matches = card.dataset.search.toLocaleLowerCase().includes(query);
+        card.hidden = !matches;
+        if (matches) shown += 1;
+      });
+      emptyState.hidden = shown !== 0;
+    });
+  </script>
+  <script src="/static/site-nav.js?v=5" defer></script>
+</body>
+</html>

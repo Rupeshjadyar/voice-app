@@ -166,6 +166,7 @@
       margin-top: 1px;
     }
   </style>
+  <script src="/static/analytics.js" defer></script>
 </head>
 <body>
 
@@ -191,7 +192,7 @@
             <div class="nav-dropdown-icon" style="background:rgba(59,158,255,0.12);color:var(--a1);"><i class="fa-solid fa-microphone-lines"></i></div>
             <div class="nav-dropdown-text">
               <span class="nav-dropdown-title">Text to Speech (AI TTS)</span>
-              <span class="nav-dropdown-desc">100+ languages & natural neural AI voices</span>
+              <span class="nav-dropdown-desc">104 language and locale options; voices vary by option</span>
             </div>
           </a>
           <a href="/audio-editor" class="nav-dropdown-item">
@@ -204,23 +205,23 @@
           <a href="/voice-cloning" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(219,39,119,0.12);color:var(--a3);"><i class="fa-solid fa-dna"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">AI Voice Cloning <span class="nav-dropdown-badge">PRO</span></span>
-              <span class="nav-dropdown-desc">Clone any voice in any language with auto detect</span>
+              <span class="nav-dropdown-title">Voice Sample Matching</span>
+              <span class="nav-dropdown-desc">Try an experimental voice sample feature; provider and language support vary.</span>
             </div>
           </a>
-          <a href="/tts/" class="nav-dropdown-item">
+          <a href="/#app" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(16,185,129,0.12);color:var(--ok);"><i class="fa-solid fa-globe"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">All Languages Directory</span>
-              <span class="nav-dropdown-desc">Browse regional & global dialect engines</span>
+              <span class="nav-dropdown-title">Available Languages</span>
+              <span class="nav-dropdown-desc">Browse supported language and locale options.</span>
             </div>
           </a>
         </div>
       </div>
 
       <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info"></i>About</a>
-      <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper"></i>Blog</a>
-      <a href="/tts/" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
+      <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper"></i>How to use</a>
+      <a href="/#app" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
       <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:5px;"></i>Contact</a>
       <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:5px;"></i>Privacy</a>
       <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract" style="margin-right:5px;"></i>Terms</a>
@@ -228,7 +229,7 @@
         <i class="fa-solid fa-moon"></i>
       </button>
     </div>
-    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;" aria-label="Toggle navigation">
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" style="background:none;border:none;color:var(--muted);font-size:1.2rem;">
       <i class="fa-solid fa-bars"></i>
     </button>
   </div>
@@ -236,11 +237,11 @@
     <div style="font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:6px 12px 2px;">⚡ All Audio Tools</div>
     <a href="/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-microphone-lines" style="color:var(--a1);"></i>Text to Speech (AI TTS)</a>
     <a href="/audio-editor" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-sliders" style="color:var(--a2);"></i>Audio Editor Studio</a>
-    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>AI Voice Cloning <span style="font-size:0.62rem;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;padding:1px 5px;border-radius:100px;margin-left:6px;font-weight:700;">PRO</span></a>
-    <a href="/tts/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>All Languages TTS</a>
+    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>Voice Sample Matching</a>
+    <a href="/#app" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>Available Languages</a>
     <div style="height:1px;background:var(--border);margin:4px 0;"></div>
     <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info"></i>About</a>
-    <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper"></i>Blog</a>
+    <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper"></i>How to use</a>
     <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset"></i>Contact</a>
     <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved"></i>Privacy Policy</a>
     <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract"></i>Terms of Service</a>
@@ -252,71 +253,44 @@
 <div style="height:60px;"></div>
 
   <main class="content-wrap">
-    <div style="text-align:center;margin-bottom:40px;">
-      <div style="display:inline-block;background:rgba(59,158,255,0.1);color:var(--a1);padding:4px 14px;border-radius:100px;font-size:0.75rem;font-weight:700;margin-bottom:12px;font-family:'Syne',sans-serif;">PRIVACY &amp; TRANSPARENCY</div>
-      <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;margin-bottom:12px;">Cookie <span class="tg">Policy</span></h1>
-      <p style="color:var(--muted);font-size:0.95rem;">Last Updated: August 2026 &bull; VoicePro TTS Studio</p>
-    </div>
+  <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;margin-bottom:8px;"><span class="tg">Cookie and Browser Storage Notice</span></h1>
+  <p style="color:var(--muted);font-size:.88rem;margin-bottom:28px;">Last updated: <time datetime="2026-11-16">16 November 2026</time></p>
+  <section class="policy-section">
+    <h2>Browser local storage</h2>
+    <p>VoicePro stores the selected theme, recent generation history and any voice sample profile you choose to save in your browser's local storage. These values are used to remember your preferences and recent work. Clear them through the app controls or your browser's site data settings.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Advertising cookies</h2>
+    <p>Google AdSense may use cookies and similar technologies to serve, measure and personalize ads. Google's behavior depends on your location and settings. You can review or change Google ad personalization through <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">My Ad Center</a>.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Optional anonymous visit statistics</h2>
+    <p>If you choose “Allow statistics” in the site prompt, the browser stores your choice and a random identifier in local storage. The site uses it to count this browser once per day in the private usage dashboard. The server stores a hash for short-lived daily deduplication and a compact estimate of unique browsers; it does not keep a list of visitor identifiers. This feature does not set an analytics cookie. The identifier stays in your browser until you clear site data. Daily deduplication markers expire after two days and aggregate daily counters are retained for up to 400 days when Redis is configured.</p>
+    <button type="button" data-analytics-settings style="margin-top:8px;padding:9px 13px;border:1px solid #64748b;border-radius:9px;background:transparent;color:inherit;font:inherit;cursor:pointer;">Manage anonymous statistics</button>
+  </section>
+  <section class="policy-section">
+    <h2>Short-lived request protection</h2>
+    <p>Generation and voice-preview requests use a hashed, short-lived client key to limit automated requests. Its rate-limit counter expires within two minutes. This protection is separate from optional visit statistics and does not set a cookie.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Consent controls</h2>
+    <p>The former banner did not control advertising and has been removed. The current optional prompt controls only first-party visit statistics; it does not change Google AdSense cookies or consent. Where consent is required for ads in a region, a suitable Google-certified consent management platform must also be configured.</p>
+  </section>
+  <section class="policy-section">
+    <h2>More information</h2>
+    <p>See our <a href="/privacy">Privacy Policy</a> for details about speech requests, voice samples, contact messages and third-party providers.</p>
+  </section>
+</main>
 
-    <div class="policy-section">
-      <h2><i class="fa-solid fa-cookie-bite"></i> 1. What Are Cookies?</h2>
-      <p>Cookies and browser local storage are small text fragments stored on your device when you browse websites. They help websites remember your preferences, optimize user experience, provide analytical metrics, and serve relevant advertising.</p>
-    </div>
 
-    <div class="policy-section">
-      <h2><i class="fa-solid fa-layer-group"></i> 2. Categories of Cookies We Use</h2>
-      <table class="cookie-table">
-        <thead>
-          <tr>
-            <th>Cookie Type</th>
-            <th>Purpose</th>
-            <th>Lifespan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Essential / Functional</strong></td>
-            <td>Stores UI theme preference (Dark/Light mode) and voice speed settings via HTML5 LocalStorage.</td>
-            <td>Persistent (Local)</td>
-          </tr>
-          <tr>
-            <td><strong>Analytics (Google Analytics 4)</strong></td>
-            <td>Collects anonymous aggregate usage statistics, pageviews, and error telemetry to optimize service speed.</td>
-            <td>Up to 24 months</td>
-          </tr>
-          <tr>
-            <td><strong>Advertising (Google AdSense)</strong></td>
-            <td>Third-party vendor cookies used by Google and partner networks to serve contextual ads that keep VoicePro 100% free.</td>
-            <td>Configured by Google</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="policy-section">
-      <h2><i class="fa-solid fa-sliders"></i> 3. How to Manage &amp; Opt Out of Cookies</h2>
-      <p>You can choose to disable, block, or delete cookies at any time through your web browser settings. Please note that disabling essential cookies may reset your theme preference upon page reload.</p>
-      <ul>
-        <li><strong>Google Ad Personalization:</strong> You can opt out of personalized ads by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>.</li>
-        <li><strong>Browser Controls:</strong> Check your browser's Help menu (Chrome, Edge, Firefox, Safari) for instructions on clearing cookies.</li>
-      </ul>
-    </div>
-
-    <div class="policy-section">
-      <h2><i class="fa-solid fa-envelope"></i> 4. Inquiries</h2>
-      <p>If you have any questions regarding our Cookie Policy or data practices, please contact us at:</p>
-      <p style="margin-top:10px;"><strong>Email:</strong> <a href="mailto:rupeshjadyar21@gmail.com">rupeshjadyar21@gmail.com</a></p>
-    </div>
-  </main>
-
-  <footer class="site-footer">
+<footer class="site-footer">
     <div class="footer-inner">
       <p style="color:var(--muted);font-size:0.84rem;">&copy; 2026 VoicePro TTS Studio. All rights reserved.</p>
       <div class="footer-links">
         <a href="/">Home</a>
         <a href="/about">About</a>
-        <a href="/blog">Blog</a>
-        <a href="/tts/">Languages</a>
+        <a href="/#studio-guide">How to use</a>
+        <a href="/#app">Languages</a>
         <a href="/contact">Contact</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
@@ -340,9 +314,35 @@
     });
 
     function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      if (menu) menu.classList.toggle('active');
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu) return;
+    const isOpen = menu.classList.toggle('active');
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function closeMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (menu) menu.classList.remove('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu || !trigger) return;
+    if (menu.contains(event.target) && event.target.closest('a, button')) {
+      closeMobileMenu();
+    } else if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+      closeMobileMenu();
     }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileMenu();
+  });
+
     function toggleTheme() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       const target = current === 'light' ? 'dark' : 'light';
@@ -364,20 +364,5 @@
     }
     document.addEventListener('DOMContentLoaded', updateThemeIcons);
   </script>
-<!-- Cookie Consent Banner -->
-<div id="cookie-consent" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:10000;background:rgba(7,11,18,0.97);backdrop-filter:blur(12px);border-top:1px solid rgba(59,158,255,0.15);padding:18px 24px;">
-  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-    <p style="color:#dde4f0;font-size:.85rem;line-height:1.6;margin:0;flex:1;min-width:280px;font-family:'DM Sans',sans-serif;">🍪 We use cookies for analytics and personalized advertising (Google AdSense). By continuing to use this site, you consent to our use of cookies. <a href="/privacy" style="color:#3b9eff;text-decoration:underline;">Learn more</a></p>
-    <div style="display:flex;gap:10px;flex-shrink:0;">
-      <button onclick="acceptCookies()" style="padding:9px 22px;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;">Accept All</button>
-      <button onclick="rejectCookies()" style="padding:9px 22px;background:transparent;color:#b8c4d8;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Syne',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;">Reject Non-Essential</button>
-    </div>
-  </div>
-</div>
-<script>
-function acceptCookies(){localStorage.setItem('cookie_consent','accepted');document.getElementById('cookie-consent').style.display='none';}
-function rejectCookies(){localStorage.setItem('cookie_consent','rejected');document.getElementById('cookie-consent').style.display='none';}
-(function(){if(!localStorage.getItem('cookie_consent')){document.getElementById('cookie-consent').style.display='block';}})();
-</script>
 </body>
 </html>

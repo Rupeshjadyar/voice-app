@@ -1,8 +1,9 @@
 """
 VoicePro TTS – Programmatic SEO Page Generator
-Generates one landing page per language+country combination.
-Run:  python generate_pseo_pages.py
-Output: templates/tts/<slug>.html  (one file per language)
+Legacy generator for the language landing pages.
+The Flask app now renders pages from templates/tts_manifest.json and
+templates/tts_language_data.json so routing, canonical URLs, and sitemap
+entries stay in one place. Do not publish the old generated HTML files.
 """
 
 import os, json, re, datetime
@@ -2196,87 +2197,8 @@ def build_page(entry):
 
 
 def main():
-    out_dir = os.path.join("templates", "tts")
-    os.makedirs(out_dir, exist_ok=True)
-
-    manifest = []
-    for entry in LANGUAGES:
-        page_slug, html = build_page(entry)
-        filepath = os.path.join(out_dir, f"{page_slug}.html")
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(html)
-        manifest.append({
-            "code": entry[0], "lang": entry[1], "country": entry[2],
-            "slug": page_slug, "url": f"/tts/{page_slug}"
-        })
-        print(f"  [OK]  {filepath}")
-
-
-    # Write manifest JSON
-    with open(os.path.join("templates", "tts_manifest.json"), "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2, ensure_ascii=False)
-
-    # Generate comprehensive sitemap.xml with priorities and lastmod
-    sitemap_path = os.path.join("templates", "sitemap.xml")
-    today_str = datetime.datetime.now().strftime("%Y-%m-%d")
-    with open(sitemap_path, "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
-        f.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        
-        # Core pages
-        core_pages = [
-            ("/", "1.0", "daily"),
-            ("/about", "0.8", "monthly"),
-            ("/blog", "0.9", "weekly"),
-            ("/tts/", "0.9", "weekly"),
-            ("/contact", "0.6", "monthly"),
-            ("/privacy", "0.5", "yearly"),
-            ("/terms", "0.5", "yearly"),
-        ]
-        for url_path, priority, freq in core_pages:
-            f.write(f"  <url>\n    <loc>https://www.texttoaudiomp3.site{url_path}</loc>\n    <lastmod>{today_str}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{priority}</priority>\n  </url>\n")
-            
-        # Blog guides
-        blog_guides = [
-            "/blog/what-is-ai-text-to-speech",
-            "/blog/convert-text-to-mp3-free",
-            "/blog/hindi-text-to-speech-guide",
-            "/blog/ai-voiceover-youtube",
-            "/blog/voice-customization-guide",
-            "/blog/free-vs-paid-tts-tools",
-            "/blog/tts-for-accessibility",
-            "/blog/elearning-audio-workflow",
-            "/blog/marathi-text-to-speech-guide",
-            "/blog/tts-for-podcasters",
-            "/blog/100-languages-and-voices-guide",
-        ]
-        for guide_slug in blog_guides:
-            f.write(f"  <url>\n    <loc>https://www.texttoaudiomp3.site{guide_slug}</loc>\n    <lastmod>{today_str}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n")
-            
-        # pSEO pages
-        for m in manifest:
-            f.write(f"  <url>\n    <loc>https://www.texttoaudiomp3.site{m['url']}</loc>\n    <lastmod>{today_str}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n")
-            
-        f.write('</urlset>\n')
-    print(f"Generated comprehensive sitemap -> {sitemap_path}")
-
-    # Write robots.txt
-    robots_path = os.path.join("templates", "robots.txt")
-    with open(robots_path, "w", encoding="utf-8") as f:
-        f.write("User-agent: *\n")
-        f.write("Allow: /\n")
-        f.write("Sitemap: https://www.texttoaudiomp3.site/sitemap.xml\n")
-    print(f"Generated robots.txt -> {robots_path}")
-
-    # Optional Google site verification placeholder (replace with actual token if needed)
-    verification_path = os.path.join("templates", "google1234567890abcdef.html")
-    with open(verification_path, "w", encoding="utf-8") as f:
-        f.write("<meta name=\"google-site-verification\" content=\"YOUR_VERIFICATION_CODE\" />")
-    print(f"Generated Google site verification file -> {verification_path}")
-
-    print(f"\nGenerated {len(manifest)} pSEO pages -> templates/tts/")
-    print(f"Manifest -> templates/tts_manifest.json")
-    return manifest
+    print("Language pages are rendered dynamically by app.py from the manifest; no static generation is needed.")
+    return []
 
 
 if __name__ == "__main__":

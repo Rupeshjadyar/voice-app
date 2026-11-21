@@ -1,14 +1,38 @@
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, render_template, request, jsonify, send_from_directory, redirect, url_for
 import os
+import json
 import uuid
+import hashlib
+import hmac
+import math
+import unicodedata
 import asyncio
-from datetime import datetime
+import threading as _threading
+import time as _time
+from contextvars import ContextVar
+from datetime import datetime, timezone, timedelta
 import base64
 import logging
 import tempfile
+import requests
+from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
 load_dotenv()
+load_dotenv('.env.local', override=False)
+
+_EDGE_TTS_STYLE = ContextVar('edge_tts_style', default='general')
+try:
+    _analytics_offset_minutes = int(os.getenv('ANALYTICS_UTC_OFFSET_MINUTES', '330'))
+    if not -840 <= _analytics_offset_minutes <= 840:
+        _analytics_offset_minutes = 330
+except ValueError:
+    _analytics_offset_minutes = 330
+ANALYTICS_TZ = timezone(timedelta(minutes=_analytics_offset_minutes))
+
+
+def analytics_now():
+    return datetime.now(ANALYTICS_TZ)
 
 # ─────────────────────────────────────────────
 #  TTS Libraries
@@ -23,22 +47,17 @@ try:
             escaped_text = escaped_text.decode("utf-8")
         parts = tc.voice.split('-')
         voice_lang = f"{parts[0]}-{parts[1]}" if len(parts) >= 2 else "en-US"
-        if tc.pitch == "+0Hz" and tc.rate == "+0%" and tc.volume == "+0%":
-            return (
-                f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{voice_lang}'>"
-                f"<voice name='{tc.voice}'>"
-                f"{escaped_text}"
-                f"</voice>"
-                f"</speak>"
-            )
+        style = _EDGE_TTS_STYLE.get()
+        style_name = STYLE_MAP.get(style) if tc.voice in STYLE_CAPABLE_VOICES else None
+        body = escaped_text
+        if tc.pitch != "+0Hz" or tc.rate != "+0%" or tc.volume != "+0%":
+            body = f"<prosody pitch='{tc.pitch}' rate='{tc.rate}' volume='{tc.volume}'>{body}</prosody>"
+        if style_name:
+            body = f"<mstts:express-as style='{style_name}'>{body}</mstts:express-as>"
         return (
-            f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{voice_lang}'>"
-            f"<voice name='{tc.voice}'>"
-            f"<prosody pitch='{tc.pitch}' rate='{tc.rate}' volume='{tc.volume}'>"
-            f"{escaped_text}"
-            "</prosody>"
-            "</voice>"
-            "</speak>"
+            f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' "
+            f"xmlns:mstts='https://www.w3.org/2001/mstts' xml:lang='{voice_lang}'>"
+            f"<voice name='{tc.voice}'>{body}</voice></speak>"
         )
 
     edge_tts.communicate.mkssml = _clean_mkssml
@@ -86,6 +105,11 @@ except Exception as e:
 #  Flask
 # ─────────────────────────────────────────────
 app = Flask(__name__)
+IS_VERCEL = os.getenv('VERCEL', '').lower() == '1'
+MAX_REQUEST_BYTES = 4_200_000 if IS_VERCEL else 12 * 1024 * 1024
+MAX_REFERENCE_AUDIO_BYTES = 4_000_000 if IS_VERCEL else 10 * 1024 * 1024
+MAX_AUDIO_RESPONSE_BYTES = 3_200_000 if IS_VERCEL else 50 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = MAX_REQUEST_BYTES
 logging.basicConfig(level=logging.INFO)
 TEMP_FOLDER = tempfile.gettempdir()
 os.makedirs(TEMP_FOLDER, exist_ok=True)
@@ -97,9 +121,88 @@ def add_security_headers(response):
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     # SEO: Cache HTML pages 10 min for faster Googlebot crawl
     if response.content_type and 'text/html' in response.content_type:
-        if response.status_code == 200:
+        if response.status_code == 200 and not response.cache_control.no_store:
             response.headers['Cache-Control'] = 'public, max-age=600, stale-while-revalidate=3600'
     return response
+
+
+@app.before_request
+def reject_cross_origin_mutations():
+    """Block browser cross-site form submissions to public generation endpoints."""
+    protected_paths = {
+        '/generate', '/convert', '/preview-voice',
+        '/api/clone-voice', '/clone-voice', '/analytics/visit',
+    }
+    if request.method != 'POST' or request.path not in protected_paths:
+        return None
+
+    origin = request.headers.get('Origin')
+    fetch_site = request.headers.get('Sec-Fetch-Site', '').lower()
+    if not origin:
+        if fetch_site == 'cross-site':
+            return jsonify({'error': 'Cross-site requests are not accepted.'}), 403
+        return None
+
+    try:
+        origin_host = urlsplit(origin).netloc.casefold()
+    except ValueError:
+        origin_host = ''
+    if not origin_host or origin_host != request.host.casefold():
+        return jsonify({'error': 'Cross-site requests are not accepted.'}), 403
+    return None
+
+
+try:
+    TTS_RATE_LIMIT_PER_MINUTE = int(os.getenv('TTS_RATE_LIMIT_PER_MINUTE', '20'))
+except ValueError:
+    TTS_RATE_LIMIT_PER_MINUTE = 20
+TTS_RATE_LIMIT_PER_MINUTE = max(1, min(TTS_RATE_LIMIT_PER_MINUTE, 1000))
+_API_RATE_LIMIT_PATHS = {'/generate', '/convert', '/preview-voice', '/api/clone-voice', '/clone-voice'}
+_LOCAL_RATE_BUCKETS = {}
+_LOCAL_RATE_LOCK = _threading.Lock()
+
+
+def _local_rate_count(client_digest, minute_bucket):
+    with _LOCAL_RATE_LOCK:
+        stale = [key for key in _LOCAL_RATE_BUCKETS if key[1] < minute_bucket - 1]
+        for key in stale:
+            _LOCAL_RATE_BUCKETS.pop(key, None)
+        key = (client_digest, minute_bucket)
+        _LOCAL_RATE_BUCKETS[key] = _LOCAL_RATE_BUCKETS.get(key, 0) + 1
+        return _LOCAL_RATE_BUCKETS[key]
+
+
+@app.before_request
+def rate_limit_tts_endpoints():
+    """Apply a modest per-client cap to provider-backed endpoints."""
+    if request.method != 'POST' or request.path not in _API_RATE_LIMIT_PATHS:
+        return None
+
+    client_ip = request.remote_addr or 'unknown'
+    if IS_VERCEL:
+        forwarded_for = request.headers.get('X-Forwarded-For', '')
+        if forwarded_for:
+            client_ip = forwarded_for.split(',', 1)[0].strip() or client_ip
+    client_digest = hashlib.sha256(client_ip.encode('utf-8')).hexdigest()[:24]
+    minute_bucket = int(_time.time() // 60)
+
+    if redis:
+        key = f"api_rate:{client_digest}:{minute_bucket}"
+        try:
+            request_count = int(redis.incr(key) or 0)
+            if request_count == 1:
+                redis.expire(key, 120)
+        except Exception as error:
+            logging.warning("Redis API rate limit fallback: %s", error)
+            request_count = _local_rate_count(client_digest, minute_bucket)
+    else:
+        request_count = _local_rate_count(client_digest, minute_bucket)
+
+    if request_count > TTS_RATE_LIMIT_PER_MINUTE:
+        response = jsonify({'error': 'Too many requests. Please wait a minute and try again.'})
+        response.headers['Retry-After'] = str(max(1, 60 - int(_time.time() % 60)))
+        return response, 429
+    return None
 
 # ─────────────────────────────────────────────
 #  Voice Mapping
@@ -1169,10 +1272,14 @@ async def _generate_edge(text, voice, rate_str, pitch_str, volume_str, style, fi
                     natural_text, voice=voice,
                     rate=rate_str, pitch=pitch_str, volume=volume_str
                 )
-                await communicate.save(filepath)
+                style_token = _EDGE_TTS_STYLE.set(style if style in STYLE_MAP else 'general')
+                try:
+                    await communicate.save(filepath)
+                finally:
+                    _EDGE_TTS_STYLE.reset(style_token)
                 if os.path.exists(filepath) and os.path.getsize(filepath) > 500:
                     logging.info(f"✅ edge-tts NATURAL: voice={voice} rate={rate_str} pitch={pitch_str}")
-                    return True
+                    return style if style in STYLE_MAP and voice in STYLE_CAPABLE_VOICES else 'general'
         except Exception as e:
             logging.warning(f"edge-tts Natural text failed ({e}), trying plain…")
 
@@ -1184,17 +1291,63 @@ async def _generate_edge(text, voice, rate_str, pitch_str, volume_str, style, fi
             text, voice=voice,
             rate=rate_str, pitch=pitch_str, volume=volume_str
         )
-        await communicate.save(filepath)
+        style_token = _EDGE_TTS_STYLE.set(style if style in STYLE_MAP else 'general')
+        try:
+            await communicate.save(filepath)
+        finally:
+            _EDGE_TTS_STYLE.reset(style_token)
         if os.path.exists(filepath) and os.path.getsize(filepath) > 500:
             logging.info(f"✅ edge-tts plain: voice={voice} rate={rate_str} pitch={pitch_str}")
-            return True
+            return style if style in STYLE_MAP and voice in STYLE_CAPABLE_VOICES else 'general'
     except Exception as e:
         logging.error(f"edge-tts plain error: {e}")
+
+    if style != 'general':
+        try:
+            communicate = edge_tts.Communicate(
+                text, voice=voice,
+                rate=rate_str, pitch=pitch_str, volume=volume_str
+            )
+            style_token = _EDGE_TTS_STYLE.set('general')
+            try:
+                await communicate.save(filepath)
+            finally:
+                _EDGE_TTS_STYLE.reset(style_token)
+            if os.path.exists(filepath) and os.path.getsize(filepath) > 500:
+                logging.warning("edge-tts style unsupported for voice=%s; generated neutral speech", voice)
+                return 'general'
+        except Exception as e:
+            logging.error(f"edge-tts neutral-style fallback error: {e}")
 
     return False
 
 
+class AudioResponseTooLarge(Exception):
+    """Raised when the encoded audio would exceed the host payload limit."""
+
+
+def convert_audio_to_wav(filepath):
+    """Convert generated audio to compact, browser-friendly mono PCM WAV."""
+    import miniaudio
+
+    decoded = miniaudio.decode_file(
+        filepath,
+        output_format=miniaudio.SampleFormat.SIGNED16,
+        nchannels=1,
+        sample_rate=22050,
+    )
+    wav_path = f'{filepath}.wav'
+    try:
+        miniaudio.wav_write_file(wav_path, decoded)
+        os.replace(wav_path, filepath)
+    finally:
+        if os.path.exists(wav_path):
+            os.remove(wav_path)
+
+
 def audio_to_base64(filepath, fmt='mp3'):
+    if os.path.getsize(filepath) > MAX_AUDIO_RESPONSE_BYTES:
+        raise AudioResponseTooLarge
     with open(filepath, 'rb') as f:
         data = base64.b64encode(f.read()).decode('utf-8')
     mime = 'audio/wav' if fmt == 'wav' else 'audio/mpeg'
@@ -1204,66 +1357,273 @@ def audio_to_base64(filepath, fmt='mp3'):
 # ─────────────────────────────────────────────
 #  Routes & Performance Optimized Cache
 # ─────────────────────────────────────────────
-import time as _time
-import threading as _threading
-
-_STATS_CACHE = {"total": 34667, "today": 0, "last_updated": 0}  # Initialized from Redis baseline
+_STATS_CACHE = {
+    "total": 0,
+    "today": 0,
+    "today_date": analytics_now().strftime('%Y-%m-%d'),
+    "last_updated": 0,
+}
 _STATS_LOCK = _threading.Lock()
+_STATS_REFRESH_LOCK = _threading.Lock()
+_LOCAL_ANALYTICS = {"generations": {}, "visitors": {}, "seen_visitors": set(), "unique_visitors": set(), "seen_day": None, "last_pruned_day": None, "popular": {}}
 
-def _refresh_stats_async():
-    """Background worker to fetch stats from Redis without blocking web requests."""
-    global _STATS_CACHE
+
+def _prune_local_counters(today_date):
+    """Keep the no-Redis fallback bounded to the same 400-day dashboard window."""
+    if _LOCAL_ANALYTICS.get("last_pruned_day") == today_date:
+        return
+    cutoff = datetime.strptime(today_date, '%Y-%m-%d').date() - timedelta(days=399)
+    for metric in ("generations", "visitors"):
+        stale_days = [day for day in _LOCAL_ANALYTICS[metric] if datetime.strptime(day, '%Y-%m-%d').date() < cutoff]
+        for day in stale_days:
+            _LOCAL_ANALYTICS[metric].pop(day, None)
+    _LOCAL_ANALYTICS["last_pruned_day"] = today_date
+
+def get_live_site_stats():
+    """Return public generation counters without reading private visitor totals."""
+    now = _time.time()
+    today_date = analytics_now().strftime('%Y-%m-%d')
+    with _STATS_LOCK:
+        if _STATS_CACHE.get("today_date") != today_date:
+            _STATS_CACHE["today_date"] = today_date
+            _STATS_CACHE["today"] = _LOCAL_ANALYTICS["generations"].get(today_date, 0)
+            _STATS_CACHE["last_updated"] = 0
+        cached = _STATS_CACHE.copy()
+
+    # Read the shared store synchronously on cold/serverless instances. Warm
+    # instances cache the result briefly to keep the public counter inexpensive.
+    if redis and now - cached.get("last_updated", 0) >= 15 and _STATS_REFRESH_LOCK.acquire(False):
+        try:
+            total_generations = int(redis.get("total_translations") or 0)
+            today_generations = int(redis.get(f"count_{today_date}") or 0)
+            with _STATS_LOCK:
+                _STATS_CACHE.update({
+                    "total": total_generations,
+                    "today": today_generations,
+                    "today_date": today_date,
+                    "last_updated": _time.time(),
+                })
+        except Exception as exc:
+            logging.warning("Live statistics refresh unavailable (%s)", type(exc).__name__)
+            with _STATS_LOCK:
+                _STATS_CACHE["last_updated"] = _time.time()
+        finally:
+            _STATS_REFRESH_LOCK.release()
+        with _STATS_LOCK:
+            cached = _STATS_CACHE.copy()
+
+    return cached
+
+
+def get_live_stats():
+    """Keep existing generation-counter callers compatible."""
+    stats = get_live_site_stats()
+    return stats.get("total", 0), stats.get("today", 0)
+
+
+def _record_generation_locally(today_date, lang):
+    with _STATS_LOCK:
+        _prune_local_counters(today_date)
+        _LOCAL_ANALYTICS['generations'][today_date] = _LOCAL_ANALYTICS['generations'].get(today_date, 0) + 1
+        _LOCAL_ANALYTICS['popular'][lang] = _LOCAL_ANALYTICS['popular'].get(lang, 0) + 1
+        if _STATS_CACHE.get('today_date') != today_date:
+            _STATS_CACHE['today'] = 0
+            _STATS_CACHE['today_date'] = today_date
+        _STATS_CACHE['total'] = _STATS_CACHE.get('total', 0) + 1
+        _STATS_CACHE['today'] = _STATS_CACHE.get('today', 0) + 1
+        _STATS_CACHE['last_updated'] = _time.time()
+
+
+def _record_generation(lang):
+    """Persist completed generations before returning from serverless requests."""
+    today_date = analytics_now().strftime('%Y-%m-%d')
     if not redis:
+        _record_generation_locally(today_date, lang)
         return
     try:
-        total = int(redis.get("total_translations") or 1540)
-        today_key = f"count_{datetime.now().strftime('%Y-%m-%d')}"
-        today = int(redis.get(today_key) or 0)
+        total = int(redis.incr("total_translations") or 0)
+        today_key = f"count_{today_date}"
+        today = int(redis.incr(today_key) or 0)
+        redis.expire(today_key, 400 * 24 * 60 * 60)
+        redis.zincrby("popular_languages", 1, lang)
         with _STATS_LOCK:
             _STATS_CACHE["total"] = total
             _STATS_CACHE["today"] = today
+            _STATS_CACHE["today_date"] = today_date
             _STATS_CACHE["last_updated"] = _time.time()
     except Exception as e:
-        logging.error(f"Async Redis stats error: {e}")
-
-def get_live_stats():
-    """Returns cached stats instantly (0ms latency), refreshes asynchronously in background."""
-    now = _time.time()
-    with _STATS_LOCK:
-        cached = _STATS_CACHE.copy()
-    
-    # If cache is older than 60 seconds (or first run), trigger background refresh
-    if now - cached.get("last_updated", 0) > 60:
-        _threading.Thread(target=_refresh_stats_async, daemon=True).start()
-        
-    return cached.get("total", 1540), cached.get("today", 0)
-
-
-def _record_generation_async(lang):
-    """Record analytics in Redis in background without blocking audio delivery."""
-    if not redis:
-        return
-    try:
-        redis.incr("total_translations")
-        redis.incr(f"count_{datetime.now().strftime('%Y-%m-%d')}")
-        redis.zincrby("popular_languages", 1, lang)
-        with _STATS_LOCK:
-            _STATS_CACHE["total"] = _STATS_CACHE.get("total", 1540) + 1
-            _STATS_CACHE["today"] = _STATS_CACHE.get("today", 0) + 1
-    except Exception as e:
-        logging.error(f"Redis async update error: {e}")
+        logging.error(f"Redis generation analytics error: {e}")
+        _record_generation_locally(today_date, lang)
 
 
 @app.route('/')
 def home():
-    total, today = get_live_stats()
-    return render_template('index.html', total=total, today=today)
+    stats = get_live_site_stats()
+    return render_template('index.html', total=stats['total'], today=stats['today'])
 
 
 @app.route('/stats')
 def stats():
-    total, today = get_live_stats()
-    return jsonify({"total": total, "today": today})
+    stats = get_live_site_stats()
+    response = jsonify({
+        "total": stats['total'],
+        "today": stats['today'],
+    })
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
+def _record_visitor(visitor_id):
+    """Count opted-in daily visits and add a hashed browser ID to an aggregate estimate."""
+    today_date = analytics_now().strftime('%Y-%m-%d')
+    visitor_digest = hashlib.sha256(visitor_id.encode('utf-8')).hexdigest()
+    marker_key = f"visitor_seen:{today_date}:{visitor_digest}"
+    counter_key = f"visitors_{today_date}"
+
+    if redis:
+        try:
+            # Redis HyperLogLog retains only a compact aggregate estimate, not IDs.
+            redis.pfadd("unique_visitors_hll", visitor_digest)
+            first_visit_today = redis.set(marker_key, "1", nx=True, ex=2 * 24 * 60 * 60)
+            if first_visit_today:
+                redis.incr(counter_key)
+                redis.expire(counter_key, 400 * 24 * 60 * 60)
+            return
+        except Exception as exc:
+            logging.warning("Redis visitor analytics unavailable (%s)", type(exc).__name__)
+
+    with _STATS_LOCK:
+        _prune_local_counters(today_date)
+        if _LOCAL_ANALYTICS.get("seen_day") != today_date:
+            _LOCAL_ANALYTICS["seen_visitors"].clear()
+            _LOCAL_ANALYTICS["seen_day"] = today_date
+        seen_key = (today_date, visitor_digest)
+        if seen_key in _LOCAL_ANALYTICS["seen_visitors"]:
+            first_visit_today = False
+        else:
+            first_visit_today = True
+            _LOCAL_ANALYTICS["seen_visitors"].add(seen_key)
+            _LOCAL_ANALYTICS["visitors"][today_date] = _LOCAL_ANALYTICS["visitors"].get(today_date, 0) + 1
+        _LOCAL_ANALYTICS["unique_visitors"].add(visitor_digest)
+
+
+@app.route('/analytics/visit', methods=['POST'])
+def record_analytics_visit():
+    """Receive an explicitly opted-in, anonymous browser ID for daily de-duplication."""
+    if request.content_length and request.content_length > 256:
+        return '', 413
+    payload = request.get_json(silent=True)
+    raw_id = payload.get('visitor_id', '') if isinstance(payload, dict) else ''
+    if not isinstance(payload, dict) or payload.get('consent') != 'accepted':
+        return '', 403
+    if not isinstance(raw_id, str) or len(raw_id) > 64:
+        return '', 400
+    try:
+        visitor_id = str(uuid.UUID(raw_id))
+    except (ValueError, AttributeError, TypeError):
+        return '', 400
+    _record_visitor(visitor_id)
+    response = app.response_class('', status=204)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
+def _admin_dashboard_metrics():
+    """Read persisted Redis counters where available; otherwise show this process only."""
+    today = analytics_now().date()
+    days = [(today - timedelta(days=offset)).strftime('%Y-%m-%d') for offset in range(6, -1, -1)]
+    source = "In-memory counters (reset when the app restarts)"
+    total_generations = 0
+    total_users = 0
+    generations = []
+    visitors = []
+
+    if redis:
+        try:
+            total_generations = int(redis.get("total_translations") or 0)
+            total_users = int(redis.pfcount("unique_visitors_hll") or 0)
+            generations = [int(redis.get(f"count_{day}") or 0) for day in days]
+            visitors = [int(redis.get(f"visitors_{day}") or 0) for day in days]
+            source = "Redis (persistent counters)"
+        except Exception as exc:
+            logging.warning("Dashboard Redis read unavailable (%s)", type(exc).__name__)
+
+    if len(generations) != len(days):
+        with _STATS_LOCK:
+            total_generations = _STATS_CACHE.get("total", 0)
+            total_users = len(_LOCAL_ANALYTICS["unique_visitors"])
+            generations = [_LOCAL_ANALYTICS["generations"].get(day, 0) for day in days]
+            visitors = [_LOCAL_ANALYTICS["visitors"].get(day, 0) for day in days]
+
+    today_generations = generations[-1] if generations else 0
+    today_visitors = visitors[-1] if visitors else 0
+    return {
+        "total_generations": total_generations,
+        "total_users": total_users,
+        "today_generations": today_generations,
+        "week_generations": sum(generations),
+        "today_visitors": today_visitors,
+        "week_visitors": sum(visitors),
+        "days": [
+            {"date": day, "label": datetime.strptime(day, '%Y-%m-%d').strftime('%b %d'),
+             "generations": generation_count, "visitors": visitor_count}
+            for day, generation_count, visitor_count in zip(days, generations, visitors)
+        ],
+        "chart_max": max([1] + generations + visitors),
+        "source": source,
+    }
+
+
+def _admin_auth_failure_response():
+    admin_token = os.getenv('ADMIN_DASHBOARD_TOKEN', '')
+    if not admin_token:
+        return render_template('404.html'), 404
+    auth = request.authorization
+    username = auth.username if auth else ''
+    supplied_token = auth.password if auth else ''
+    username_ok = hmac.compare_digest((username or '').encode('utf-8'), b'admin')
+    token_ok = hmac.compare_digest((supplied_token or '').encode('utf-8'), admin_token.encode('utf-8'))
+    if username_ok and token_ok:
+        return None
+    response = app.response_class('Authentication required', status=401)
+    response.headers['WWW-Authenticate'] = 'Basic realm="VoicePro Admin", charset="UTF-8"'
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
+@app.route('/admin/dashboard')
+@app.route('/admin_dashboard')
+def admin_dashboard():
+    auth_failure = _admin_auth_failure_response()
+    if auth_failure is not None:
+        return auth_failure
+    response = app.make_response(render_template('admin_dashboard.html', **_admin_dashboard_metrics()))
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Vary'] = 'Authorization'
+    return response
+
+
+@app.route('/admin/dashboard/stats')
+def admin_dashboard_stats():
+    auth_failure = _admin_auth_failure_response()
+    if auth_failure is not None:
+        return auth_failure
+    metrics = _admin_dashboard_metrics()
+    response = jsonify({
+        key: metrics[key]
+        for key in (
+            'total_generations', 'today_generations', 'week_generations',
+            'total_users', 'today_visitors', 'week_visitors',
+        )
+    })
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Vary'] = 'Authorization'
+    return response
 
 
 # =============================================================================
@@ -1469,11 +1829,48 @@ def apply_voice_type_modifiers(voice_type, base_rate, base_pitch):
     return str(r), str(p)
 
 
+SUPPORTED_TTS_LANGUAGES = frozenset(COMPLETE_VOICE_CATALOG) | frozenset(
+    language_code for language_code, _voice_id in VOICE_MAPPING
+)
+SUPPORTED_TTS_VOICES = frozenset(VOICE_TYPE_MODIFIERS) | frozenset(
+    voice_id for _language_code, voice_id in VOICE_MAPPING
+)
+
+
+def validate_tts_options(language, voice_type, rate, pitch, volume, style, fmt=None):
+    if not isinstance(language, str) or language not in SUPPORTED_TTS_LANGUAGES:
+        raise ValueError('Choose a supported language and locale.')
+    if not isinstance(voice_type, str) or voice_type not in SUPPORTED_TTS_VOICES:
+        raise ValueError('Choose one of the available voice profiles.')
+    if not isinstance(style, str) or style not in STYLE_MAP:
+        raise ValueError('Choose one of the available speaking styles.')
+    if fmt is not None and fmt not in {'mp3', 'wav'}:
+        raise ValueError('Choose MP3 or WAV audio format.')
+
+    try:
+        parsed = {
+            'rate': float(rate),
+            'pitch': float(pitch),
+            'volume': float(volume),
+        }
+    except (TypeError, ValueError):
+        raise ValueError('Rate, pitch, and volume must be numeric.')
+    if not all(math.isfinite(value) for value in parsed.values()):
+        raise ValueError('Rate, pitch, and volume must be finite numbers.')
+    if not 0.5 <= parsed['rate'] <= 2.0:
+        raise ValueError('Speech rate must be between 0.5x and 2.0x.')
+    if not -10 <= parsed['pitch'] <= 10:
+        raise ValueError('Pitch must be between -10 and +10.')
+    if not 0 <= parsed['volume'] <= 100:
+        raise ValueError('Volume must be between 0 and 100.')
+    return parsed
+
+
 
 @app.route('/generate', methods=['POST'])
 def generate():
     if not any([EDGE_AVAILABLE, GTTS_AVAILABLE, PYTTSX3_AVAILABLE]):
-        return jsonify({'error': 'No TTS library installed. Run: pip install edge-tts'}), 500
+        return jsonify({'error': 'Speech generation is temporarily unavailable. Please try again later.'}), 503
 
     try:
         text       = request.form.get('text', '').strip()
@@ -1490,6 +1887,17 @@ def generate():
             return jsonify({'error': 'Please enter text to convert'}), 400
         if len(text) > 5000:
             return jsonify({'error': 'Text too long. Max 5000 characters.'}), 400
+        lang = lang.strip()
+        voice_type = voice_type.strip()
+        style = style.strip()
+        fmt = fmt.strip().lower()
+        try:
+            controls = validate_tts_options(lang, voice_type, rate, pitch, volume, style, fmt)
+        except ValueError as validation_error:
+            return jsonify({'error': str(validation_error)}), 400
+        rate = str(controls['rate'])
+        pitch = str(controls['pitch'])
+        volume = str(controls['volume'])
 
         # Smart language auto-alignment: ONLY if the user left the dropdown at default 'en-US'
         # and entered non-Latin script (Devanagari, Arabic, Cyrillic, CJK, etc.)
@@ -1522,6 +1930,7 @@ def generate():
         filepath = os.path.join(TEMP_FOLDER, filename)
         success  = False
         method   = "none"
+        edge_applied_style = 'general'
 
         # ── 1. edge-tts ──────────────────────────────────────
         if EDGE_AVAILABLE:
@@ -1543,6 +1952,7 @@ def generate():
             if ok:
                 success = True
                 method  = "Edge TTS"
+                edge_applied_style = ok
             else:
                 logging.warning("Edge TTS failed, trying gTTS fallback")
 
@@ -1585,10 +1995,10 @@ def generate():
         if not success:
             return jsonify({'error': 'Audio generation failed. Please try again.'}), 500
 
-        # ── Non-blocking background analytics ────────────────
-        _threading.Thread(target=_record_generation_async, args=(lang,), daemon=True).start()
-
+        if fmt == 'wav':
+            convert_audio_to_wav(filepath)
         audio_data = audio_to_base64(filepath, fmt)
+        _record_generation(lang)
         try:
             os.remove(filepath)
         except Exception:
@@ -1597,7 +2007,7 @@ def generate():
         return jsonify({
             "success":    True,
             "audio_data": audio_data,
-            "filename":   f"voicepro_{lang}_{voice_type}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp3",
+            "filename":   f"voicepro_{lang}_{voice_type}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{fmt}",
             "method":     method,
             "voice_used": voice,
             "language":   lang,
@@ -1606,12 +2016,24 @@ def generate():
             "applied_rate":  rate_str,
             "applied_pitch": pitch_str,
             "applied_vol":   volume_str,
-            "applied_style": style,
+            "applied_style": edge_applied_style if method == 'Edge TTS' else 'general',
+            "format": fmt,
         })
 
+    except AudioResponseTooLarge:
+        filepath = locals().get('filepath')
+        if filepath and os.path.exists(filepath):
+            os.remove(filepath)
+        return jsonify({'error': 'This audio is too large to return from the current hosting plan. Try MP3 or use a shorter script.'}), 413
     except Exception as e:
+        filepath = locals().get('filepath')
+        if filepath and os.path.exists(filepath):
+            try:
+                os.remove(filepath)
+            except OSError:
+                pass
         logging.error(f"Generate error: {e}", exc_info=True)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Audio generation failed. Please try again in a moment.'}), 500
 
 
 @app.route('/convert', methods=['POST'])
@@ -1628,22 +2050,32 @@ def preview_voice():
         raw_rate   = data.get('rate', 1.0)
         raw_pitch  = data.get('pitch', 0)
         style      = data.get('style', 'general')
+        try:
+            controls = validate_tts_options(lang, voice_type, raw_rate, raw_pitch, 100, style)
+        except ValueError as validation_error:
+            return jsonify({"success": False, "error": str(validation_error)}), 400
+        if not EDGE_AVAILABLE and not GTTS_AVAILABLE:
+            return jsonify({"success": False, "error": "Voice previews are temporarily unavailable."}), 503
         text       = SAMPLE_TEXTS.get(lang) or SAMPLE_TEXTS.get(lang.split('-')[0]) or DEFAULT_SAMPLE
 
         # Apply voice modifiers so preview matches the specific voice variant!
-        rate, pitch = apply_voice_type_modifiers(voice_type, raw_rate, raw_pitch)
+        rate, pitch = apply_voice_type_modifiers(voice_type, controls['rate'], controls['pitch'])
         voice = get_voice(lang, voice_type)
-
-        if not EDGE_AVAILABLE:
-            return jsonify({"success": False, "error": "edge-tts not installed"})
 
         filepath  = os.path.join(TEMP_FOLDER, f"prev_{uuid.uuid4().hex}.mp3")
         rate_str  = build_rate(rate)
         pitch_str = build_pitch(pitch)
-        ok = asyncio.run(_generate_edge(text, voice, rate_str, pitch_str, "+0%", style, filepath))
-        if not ok:
-            # Fallback retry with default rate/pitch
-            ok = asyncio.run(_generate_edge(text, voice, "+0%", "+0Hz", "+0%", style, filepath))
+        edge_applied_style = 'general'
+        ok = False
+        if EDGE_AVAILABLE:
+            ok = asyncio.run(_generate_edge(text, voice, rate_str, pitch_str, "+0%", style, filepath))
+            if ok:
+                edge_applied_style = ok
+            else:
+                # Fallback retry with default rate/pitch
+                ok = asyncio.run(_generate_edge(text, voice, "+0%", "+0Hz", "+0%", style, filepath))
+                if ok:
+                    edge_applied_style = ok
 
         if not ok and GTTS_AVAILABLE:
             try:
@@ -1674,12 +2106,15 @@ def preview_voice():
             "audio_data": audio_data,
             "voice": voice,
             "language": lang,
-            "voice_type": voice_type
+            "voice_type": voice_type,
+            "applied_style": edge_applied_style,
         })
 
+    except AudioResponseTooLarge:
+        return jsonify({"success": False, "error": "Preview audio is unavailable right now."}), 413
     except Exception as e:
         logging.error(f"Preview error: {e}")
-        return jsonify({"success": False, "error": str(e)})
+        return jsonify({"success": False, "error": "Preview generation failed. Please try again."}), 500
 
 
 # ─────────────────────────────────────────────
@@ -1889,6 +2324,8 @@ def clone_voice():
         
         if not text:
             return jsonify({"success": False, "error": "Please enter the target text to speak."}), 400
+        if len(text) > 5000:
+            return jsonify({"success": False, "error": "Text too long. Max 5000 characters."}), 400
             
         if 'reference_audio' not in request.files:
             return jsonify({"success": False, "error": "Please record or upload a voice sample (5-15s)."}), 400
@@ -1896,8 +2333,21 @@ def clone_voice():
         audio_file = request.files['reference_audio']
         if audio_file.filename == '':
             return jsonify({"success": False, "error": "Reference audio file is empty."}), 400
-            
-        ext = os.path.splitext(audio_file.filename)[1] or '.wav'
+
+        try:
+            audio_file.stream.seek(0, os.SEEK_END)
+            audio_size = audio_file.stream.tell()
+            audio_file.stream.seek(0)
+        except (OSError, AttributeError):
+            return jsonify({"success": False, "error": "Could not read the uploaded audio file."}), 400
+        if audio_size <= 0:
+            return jsonify({"success": False, "error": "Reference audio file is empty."}), 400
+        if audio_size > MAX_REFERENCE_AUDIO_BYTES:
+            return jsonify({"success": False, "error": "Voice sample exceeds the 10 MiB upload limit."}), 413
+
+        ext = os.path.splitext(audio_file.filename)[1].lower()
+        if ext not in {'.wav', '.mp3', '.m4a', '.ogg', '.flac', '.webm', '.aac'}:
+            return jsonify({"success": False, "error": "Unsupported audio file type."}), 400
         ref_temp_path = os.path.join(TEMP_FOLDER, f"ref_{uuid.uuid4().hex}{ext}")
         audio_file.save(ref_temp_path)
         
@@ -2170,14 +2620,12 @@ def clone_voice():
                     except Exception as ge:
                         logging.warning(f"[CLONE] gTTS fallback error: {ge}")
 
-                tempo_badge = f"{rate_str} Speed" if rate_str != "+0%" else "Natural Tempo"
-                timbre_badge = profile['timbre'].capitalize()
-                generated_method = f"Smart AI Voice Clone · {profile['gender'].capitalize()} · {profile['median_f0']:.0f}Hz · {tempo_badge} · {timbre_badge}"
+                generated_method = "Experimental voice sample result · Provider output varies"
             else:
                 return jsonify({
                     "success": False,
-                    "error": "Voice synthesis engine is currently unavailable. Run: pip install edge-tts"
-                }), 500
+                    "error": "Voice sample synthesis is temporarily unavailable. Please try again later."
+                }), 503
 
         audio_data = audio_to_base64(output_file_path, fmt='mp3')
         filename = f"voicepro_cloned_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp3"
@@ -2201,9 +2649,18 @@ def clone_voice():
             "detected_language": detected_lang
         })
         
+    except AudioResponseTooLarge:
+        return jsonify({"success": False, "error": "The generated file is too large for this hosting plan. Shorten the script and retry."}), 413
     except Exception as e:
         logging.error(f"Voice Cloning Error: {e}", exc_info=True)
-        return jsonify({"success": False, "error": f"Voice cloning failed: {str(e)}"}), 500
+        return jsonify({"success": False, "error": "Voice sample processing failed. Please try again."}), 500
+    finally:
+        for temp_path in (locals().get('ref_temp_path'), locals().get('output_file_path')):
+            try:
+                if temp_path and os.path.exists(temp_path):
+                    os.remove(temp_path)
+            except OSError:
+                logging.warning("Temporary voice processing file could not be removed")
 
 
 @app.route('/api/voices/<lang>')
@@ -2215,15 +2672,12 @@ def voices_for_lang(lang):
     return jsonify(result)
 
 
-@app.route('/test-redis')
-def test_redis():
-    if not redis:
-        return jsonify({"status": "error", "message": "Redis not connected"})
-    try:
-        redis.incr("test_counter")
-        return jsonify({"status": "success", "counter": redis.get("test_counter")})
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)})
+@app.route('/healthz')
+def health_check():
+    response = jsonify({"status": "ok"})
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
 
 
 @app.route('/robots.txt')
@@ -2251,12 +2705,6 @@ def og_image():
         resp.headers['Cache-Control'] = 'public, max-age=2592000'  # 30 days
         return resp
     return '', 404
-
-
-# SEO: Google Search Console verification
-@app.route('/google1234567890abcdef.html')
-def google_verify():
-    return render_template('google1234567890abcdef.html')
 
 
 @app.route('/favicon.png')
@@ -2291,122 +2739,152 @@ def service_worker():
 
 
 @app.route('/audio-editor')
-@app.route('/audio-editor.html')
-@app.route('/editor')
 def audio_editor():
     return render_template('audio-editor.html')
 
 
+@app.route('/audio-editor.html')
+@app.route('/editor')
+def legacy_audio_editor():
+    return redirect('/audio-editor', code=301)
+
+
 @app.route('/voice-cloning')
+def voice_cloning():
+    response = app.make_response(render_template(
+        'voice-cloning.html',
+        max_reference_audio_bytes=MAX_REFERENCE_AUDIO_BYTES,
+    ))
+    response.headers['X-Robots-Tag'] = 'noindex, follow'
+    return response
+
+
 @app.route('/voice-cloning.html')
 @app.route('/ai-voice-cloning')
-def voice_cloning():
-    return render_template('voice-cloning.html')
+def legacy_voice_cloning():
+    return redirect('/voice-cloning', code=301)
 
 
 @app.route('/about')
-@app.route('/about.html')
 def about():
     return render_template('about.html')
 
 
-@app.route('/blog')
-@app.route('/blog.html')
-def blog():
-    return render_template('blog.html')
+@app.route('/about.html')
+def legacy_about():
+    return redirect('/about', code=301)
 
 
 @app.route('/contact')
-@app.route('/contact.html')
 def contact():
     return render_template('contact.html')
 
 
+@app.route('/contact.html')
+def legacy_contact():
+    return redirect('/contact', code=301)
+
+
 @app.route('/privacy')
-@app.route('/privacy.html')
 def privacy():
     return render_template('privacy.html')
 
 
+@app.route('/privacy.html')
+def legacy_privacy():
+    return redirect('/privacy', code=301)
+
+
 @app.route('/terms')
-@app.route('/terms.html')
 def terms():
     return render_template('terms.html')
 
 
+@app.route('/terms.html')
+def legacy_terms():
+    return redirect('/terms', code=301)
+
+
 @app.route('/disclaimer')
-@app.route('/disclaimer.html')
 def disclaimer():
     return render_template('disclaimer.html')
 
 
+@app.route('/disclaimer.html')
+def legacy_disclaimer():
+    return redirect('/disclaimer', code=301)
+
+
 @app.route('/cookies')
-@app.route('/cookies.html')
 def cookies():
     return render_template('cookies.html')
 
 
-
-# ─────────────────────────────────────────────
-#  ✅ BLOG ROUTES
-# ─────────────────────────────────────────────
-
-@app.route('/blog/100-languages-and-voices-guide')
-def blog_100_languages():
-    return render_template('blog-100-languages-voices.html')
+@app.route('/cookies.html')
+def legacy_cookies():
+    return redirect('/cookies', code=301)
 
 
-@app.route('/blog/what-is-ai-text-to-speech')
-def blog_what_is_tts():
-    return render_template('blog-what-is-tts.html')
+_BLOG_ARTICLES_PATH = os.path.join(os.path.dirname(__file__), 'templates', 'blog_articles.json')
+try:
+    with open(_BLOG_ARTICLES_PATH, encoding='utf-8') as _blog_file:
+        _BLOG_ARTICLES = json.load(_blog_file)
+except (OSError, ValueError) as _blog_error:
+    logging.error('Unable to load blog article catalog: %s', _blog_error)
+    _BLOG_ARTICLES = []
+
+_BLOG_BY_SLUG = {article['slug']: article for article in _BLOG_ARTICLES if article.get('slug')}
 
 
-@app.route('/blog/convert-text-to-mp3-free')
-def blog_convert_mp3():
-    return render_template('blog-convert-text-to-mp3.html')
+@app.route('/blog.html')
+def legacy_blog_index():
+    return redirect('/blog', code=301)
 
 
-@app.route('/blog/hindi-text-to-speech-guide')
-def blog_hindi_tts():
-    return render_template('blog-hindi-tts-guide.html')
+@app.route('/blog')
+def blog():
+    return render_template('blog.html', articles=_BLOG_ARTICLES)
 
 
-@app.route('/blog/ai-voiceover-youtube')
-def blog_youtube():
-    return render_template('blog-youtube-voiceover.html')
-
-
-@app.route('/blog/voice-customization-guide')
-def blog_voice_customization():
-    return render_template('blog-voice-customization.html')
-
-
-@app.route('/blog/free-vs-paid-tts-tools')
-def blog_free_vs_paid():
-    return render_template('blog-free-vs-paid-tts.html')
-
-
-@app.route('/blog/tts-for-accessibility')
-def blog_accessibility():
-    return render_template('blog-tts-accessibility.html')
-
-
-@app.route('/blog/elearning-audio-workflow')
-def blog_elearning():
-    return render_template('blog-elearning-audio.html')
-
-
-@app.route('/blog/marathi-text-to-speech-guide')
-def blog_marathi_tts():
-    return render_template('blog-marathi-tts.html')
-
-
-@app.route('/blog/tts-for-podcasters')
-def blog_podcasters():
-    return render_template('blog-tts-for-podcasters.html')
+@app.route('/blog/<slug>')
+def blog_article(slug):
+    article = _BLOG_BY_SLUG.get(slug)
+    if not article:
+        return render_template('404.html'), 404
+    canonical = f"https://www.texttoaudiomp3.site/blog/{slug}"
+    updated_article = {**article, 'updated': '19 November 2026'}
+    related_articles = [
+        _BLOG_BY_SLUG[related_slug]
+        for related_slug in article.get('related', [])
+        if related_slug in _BLOG_BY_SLUG
+    ]
+    breadcrumb_schema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://www.texttoaudiomp3.site/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': 'https://www.texttoaudiomp3.site/blog'},
+            {'@type': 'ListItem', 'position': 3, 'name': article['title'], 'item': canonical},
+        ],
+    }
+    return render_template(
+        'blog_article.html', article=updated_article, canonical=canonical,
+        related_articles=related_articles, breadcrumb_schema=breadcrumb_schema,
+    )
 
 
 # ─── Error Handlers (AdSense Compliance) ───────────────────
+@app.errorhandler(413)
+def payload_too_large(error):
+    sample_limit_mb = round(MAX_REFERENCE_AUDIO_BYTES / (1024 * 1024), 1)
+    message = f'Request is too large. Voice samples must be {sample_limit_mb:g} MiB or smaller.'
+    if request.path in ('/api/clone-voice', '/clone-voice'):
+        return jsonify({'success': False, 'error': message}), 413
+    if request.path in ('/generate', '/convert', '/preview-voice'):
+        return jsonify({'error': 'Request is too large. Shorten the text and retry.'}), 413
+    return message, 413
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('404.html'), 404
@@ -2414,7 +2892,7 @@ def page_not_found(e):
 
 @app.errorhandler(500)
 def server_error(e):
-    return render_template('404.html'), 500
+    return render_template('500.html'), 500
 
 
 # ─── pSEO: Load manifest once at startup ───────────────────
@@ -2427,84 +2905,159 @@ if os.path.exists(_manifest_path):
         _PSEO_MANIFEST = _json.load(_f)
     print(f"[OK] pSEO: {len(_PSEO_MANIFEST)} language pages loaded")
 
+_PSEO_LANGUAGE_DATA = {}
+_language_data_path = os.path.join(os.path.dirname(__file__), 'templates', 'tts_language_data.json')
+if os.path.exists(_language_data_path):
+    with open(_language_data_path, encoding='utf-8') as _f:
+        _PSEO_LANGUAGE_DATA = _json.load(_f)
 
-# ─── pSEO: Individual language page ────────────────────────
+
+# Render each language landing page from the canonical manifest. The studio remains one click away.
+_PSEO_BY_SLUG = {
+    entry.get('slug'): entry
+    for entry in _PSEO_MANIFEST
+    if isinstance(entry, dict) and entry.get('slug') and entry.get('code')
+}
+
+
 @app.route('/tts/<slug>')
 def tts_lang_page(slug):
-    try:
-        return render_template(f'tts/{slug}.html')
-    except Exception:
+    entry = _PSEO_BY_SLUG.get(slug)
+    if not entry:
         return render_template('404.html'), 404
+    language_data = _PSEO_LANGUAGE_DATA.get(entry['code'], {})
+    voice_names = sorted({
+        voice_name for (language_code, _voice_type), voice_name in VOICE_MAPPING.items()
+        if language_code == entry['code']
+    })
+    native_name = language_data.get('native_name') or entry['lang']
+    locale = entry['code']
+    language_part = locale.split('-')[0].lower()
+    rtl_languages = {'ar', 'fa', 'he', 'ps', 'ur'}
+    if language_part == 'ja':
+        writing_system = 'Kanji, Hiragana, and Katakana'
+    elif language_part == 'zh':
+        writing_system = 'Han characters'
+    elif language_part == 'ko':
+        writing_system = 'Hangul'
+    else:
+        script_names = (
+            'ARABIC', 'HEBREW', 'DEVANAGARI', 'BENGALI', 'GUJARATI', 'GURMUKHI',
+            'ORIYA', 'TAMIL', 'TELUGU', 'KANNADA', 'MALAYALAM', 'THAI', 'LAO',
+            'MYANMAR', 'KHMER', 'ETHIOPIC', 'GEORGIAN', 'CYRILLIC', 'GREEK', 'LATIN',
+        )
+        codepoint_names = [unicodedata.name(char, '') for char in native_name]
+        matched_script = next((script for script in script_names if any(script in name for name in codepoint_names)), 'Unicode')
+        writing_system = matched_script.title()
+    text_direction = 'right to left' if language_part in rtl_languages else 'left to right'
+    writing_tip = (
+        f"This locale uses right-to-left text. Keep the script in its normal reading order and listen for how punctuation and numbers are spoken."
+        if language_part in rtl_languages else
+        f"For a clear pronunciation check, enter text in the native {writing_system} writing system and review names, abbreviations, numbers, and punctuation in the audio."
+    )
+    canonical = f"https://www.texttoaudiomp3.site{entry['url']}"
+    description = (
+        f"Create spoken audio from {entry['lang']} text for {entry['country']}. "
+        f"Check the current voice options for {locale}, then open the studio with this locale selected."
+    )
+    related = [item for item in _PSEO_MANIFEST if item.get('code') != locale and item.get('code', '').split('-')[0] == locale.split('-')[0]][:6]
+    if len(related) < 6:
+        for item in _PSEO_MANIFEST:
+            if item.get('code') != locale and item not in related:
+                related.append(item)
+            if len(related) >= 6:
+                break
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": f"VoicePro {entry['lang']} Text to Speech Studio",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": canonical,
+        "description": description,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "browserRequirements": "Requires JavaScript",
+        "featureList": [
+            f"Text to speech for the {locale} locale",
+            "Configured locale voice profile selection",
+            "MP3 audio generation",
+        ],
+    }
+    breadcrumb_schema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.texttoaudiomp3.site/"},
+            {"@type": "ListItem", "position": 2, "name": "Languages", "item": "https://www.texttoaudiomp3.site/languages"},
+            {"@type": "ListItem", "position": 3, "name": f"{entry['lang']} ({locale})", "item": canonical},
+        ],
+    }
+    return render_template(
+        'tts_language_page.html', entry=entry, native_name=native_name,
+        flag=language_data.get('flag', '🌐'), sample=language_data.get('sample'),
+        writing_system=writing_system, text_direction=text_direction, writing_tip=writing_tip,
+        voice_names=voice_names, related=related,
+        canonical=canonical, page_title=f"{entry['lang']} Text to Speech for {entry['country']} | VoicePro",
+        meta_description=description, schema=schema, breadcrumb_schema=breadcrumb_schema,
+    )
 
 
-# ─── pSEO: All languages index ─────────────────────────────
+@app.route('/languages')
+def language_directory():
+    languages = [
+        {**entry, **{
+            "native_name": _PSEO_LANGUAGE_DATA.get(entry.get('code'), {}).get('native_name', entry.get('lang', '')),
+            "flag": _PSEO_LANGUAGE_DATA.get(entry.get('code'), {}).get('flag', '🌐'),
+        }}
+        for entry in _PSEO_MANIFEST
+    ]
+    return render_template('languages.html', languages=languages)
+
+
 @app.route('/tts/')
 @app.route('/tts')
 def tts_index():
-    return render_template('tts_index.html', languages=_PSEO_MANIFEST)
+    return redirect('/languages', code=301)
 
 
-# ─── Complete High-Value Sitemap ───────────────────────────
 @app.route('/sitemap.xml')
 def sitemap_xml():
     from flask import Response
-    from datetime import datetime
+    from xml.sax.saxutils import escape
 
-    base  = 'https://www.texttoaudiomp3.site'
-    today = datetime.utcnow().strftime('%Y-%m-%d')
-
+    base = 'https://www.texttoaudiomp3.site'
     static_urls = [
-        ('/',             '1.0', 'daily'),
-        ('/audio-editor', '0.95', 'weekly'),
-        ('/voice-cloning','0.95', 'weekly'),
-        ('/tts/',         '0.9', 'weekly'),
-        ('/about',        '0.8', 'monthly'),
-        ('/blog',         '0.8', 'weekly'),
-        ('/contact',      '0.7', 'monthly'),
-        ('/privacy',      '0.5', 'monthly'),
-        ('/terms',        '0.5', 'monthly'),
-        ('/disclaimer',   '0.5', 'monthly'),
-        ('/cookies',      '0.5', 'monthly'),
-        ('/blog/100-languages-and-voices-guide', '0.8', 'monthly'),
-        ('/blog/what-is-ai-text-to-speech',    '0.8', 'monthly'),
-        ('/blog/convert-text-to-mp3-free',     '0.8', 'monthly'),
-        ('/blog/hindi-text-to-speech-guide',   '0.8', 'monthly'),
-        ('/blog/ai-voiceover-youtube',         '0.8', 'monthly'),
-        ('/blog/voice-customization-guide',    '0.8', 'monthly'),
-        ('/blog/free-vs-paid-tts-tools',       '0.8', 'monthly'),
-        ('/blog/tts-for-accessibility',        '0.8', 'monthly'),
-        ('/blog/elearning-audio-workflow',     '0.8', 'monthly'),
-        ('/blog/marathi-text-to-speech-guide', '0.8', 'monthly'),
-        ('/blog/tts-for-podcasters',           '0.8', 'monthly'),
+        ('/', '1.0'),
+        ('/languages', '0.8'),
+        ('/blog', '0.7'),
+        ('/audio-editor', '0.7'),
+        ('/about', '0.5'),
+        ('/contact', '0.4'),
+        ('/privacy', '0.3'),
+        ('/terms', '0.3'),
+        ('/disclaimer', '0.3'),
+        ('/cookies', '0.3'),
     ]
-
-    urls_xml = []
-    for path, priority, freq in static_urls:
-        urls_xml.append(f"""  <url>
-    <loc>{base}{path}</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>{freq}</changefreq>
-    <priority>{priority}</priority>
-  </url>""")
-
-    for entry in _PSEO_MANIFEST:
-        urls_xml.append(f"""  <url>
-    <loc>{base}{entry['url']}</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>""")
-
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
-    sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap += '\n'.join(urls_xml)
-    sitemap += '\n</urlset>'
-
-    return Response(sitemap, mimetype='application/xml')
-
-
-
+    urls_xml = [
+        f"  <url><loc>{escape(base + path)}</loc><priority>{priority}</priority></url>"
+        for path, priority in static_urls
+    ]
+    urls_xml.extend(
+        f"  <url><loc>{escape(base + '/blog/' + article['slug'])}</loc><priority>0.6</priority></url>"
+        for article in _BLOG_ARTICLES
+    )
+    urls_xml.extend(
+        f"  <url><loc>{escape(base + entry['url'])}</loc><priority>0.6</priority></url>"
+        for entry in _PSEO_MANIFEST
+    )
+    newline = chr(10)
+    xml = '<?xml version="1.0" encoding="UTF-8"?>' + newline
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + newline
+    xml += newline.join(urls_xml)
+    xml += newline + '</urlset>'
+    return Response(xml, mimetype='application/xml')
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=5000)

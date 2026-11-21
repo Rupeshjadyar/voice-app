@@ -1,8 +1,10 @@
 {
-"builds": [
-{ "src": "app.py", "use": "@vercel/python" }
-],
-"routes": [
-{ "src": "/(.*)", "dest": "app.py" }
-]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "includeFiles": "{templates/**,public/**,favicon.png}",
+      "excludeFiles": "{.env,.env.local,__pycache__/**,temp/**,temp_audio/**,scratch/**,logs/**,hf-voice-clone-api/**,test_*.py}"
+    }
+  }
 }

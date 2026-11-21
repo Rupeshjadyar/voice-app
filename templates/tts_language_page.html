@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:site_name" content="VoicePro TTS Studio">
+  <meta property="og:image" content="https://www.texttoaudiomp3.site/og-image.png">
+  <meta property="og:image:alt" content="VoicePro text-to-speech studio">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  <meta name="twitter:image" content="https://www.texttoaudiomp3.site/og-image.png">
+  <meta name="theme-color" content="#080d17">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light')}catch(_){document.documentElement.setAttribute('data-theme','light')}})();</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707682105347147" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{{ schema|tojson }}</script>
+  <script type="application/ld+json">{{ breadcrumb_schema|tojson }}</script>
+  <script src="/static/analytics.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/site-nav.css?v=4">
+  <style>
+    :root{color-scheme:light;--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#5d6b82;--line:#dfe5ef;--blue:#2563eb;--violet:#6d45d8;--soft:#eef3ff}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#080d17;--card:#111a29;--text:#e6edf8;--muted:#9eacc1;--line:#263247;--blue:#60a5fa;--violet:#a78bfa;--soft:#17233b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.10),transparent 35%),var(--bg);color:var(--text);font:16px/1.65 'DM Sans',sans-serif}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1060px,calc(100% - 32px));margin:auto}
+    header{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}.top{height:66px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{font:800 1.05rem Syne,sans-serif;color:var(--text)}.links{display:flex;gap:16px;align-items:center}.button{display:inline-flex;justify-content:center;align-items:center;padding:11px 17px;border-radius:12px;background:linear-gradient(120deg,var(--blue),var(--violet));color:#fff;font-weight:700}.button:hover{text-decoration:none;filter:brightness(1.07)}
+    main{padding:30px 0 58px}.crumbs{font-size:.86rem;color:var(--muted);margin:4px 0 20px}.crumbs a{margin-right:7px}.hero,.panel,.fact{border:1px solid var(--line);background:var(--card);border-radius:20px}.hero{padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center}.eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.hero h1{font:800 clamp(2rem,5vw,3.1rem)/1.12 Syne,sans-serif;letter-spacing:-.04em;margin:9px 0 14px}.hero p{max-width:680px;color:var(--muted);margin:0}.flag{font-size:clamp(3rem,8vw,5rem);background:var(--soft);border-radius:22px;padding:18px}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 26px}.fact{padding:18px}.fact small{display:block;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}.fact strong{display:block;margin-top:4px;font-size:1.08rem;overflow-wrap:anywhere}
+    .panel{padding:clamp(20px,4vw,32px);margin:16px 0}.panel h2{font:700 1.35rem Syne,sans-serif;margin:0 0 12px}.panel p{color:var(--muted);margin:8px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:var(--soft);border-radius:14px;padding:16px}.step b{display:block;margin-bottom:6px}.sample{font-size:1.12rem;padding:16px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;overflow-wrap:anywhere}.faq details{padding:13px 0;border-top:1px solid var(--line)}.faq summary{font-weight:700;cursor:pointer}.faq p{margin-bottom:2px}.related{display:flex;flex-wrap:wrap;gap:9px}.chip{border:1px solid var(--line);padding:8px 12px;border-radius:999px;background:var(--bg)}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.88rem}
+    @media(max-width:680px){.hero{grid-template-columns:1fr}.flag{display:none}.facts,.steps{grid-template-columns:1fr}.top{height:auto;min-height:62px}.links{gap:10px;font-size:.88rem}.links .button{padding:9px 11px}}
+  </style>
+</head>
+<body>
+  {% include "partials/site_nav.html" %}
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/languages">Languages</a> / {{ entry.lang }} ({{ entry.code }})</nav>
+    <section class="hero">
+      <div><div class="eyebrow">Text to speech · {{ entry.code }}</div><h1>{{ entry.lang }} text to speech for {{ entry.country }}</h1><p>Use the VoicePro studio to turn written {{ entry.lang }} into audio. This page opens the studio with the {{ entry.code }} locale selected, so you can check the voice options currently available for that locale before generating.</p><p style="margin-top:20px"><a class="button" href="/?language={{ entry.code }}#app">Create {{ entry.lang }} audio</a></p></div>
+      <div class="flag" aria-hidden="true">{{ flag }}</div>
+    </section>
+    <section class="facts" aria-label="Language details">
+      <div class="fact"><small>Language</small><strong>{{ entry.lang }} · {{ native_name }}</strong></div>
+      <div class="fact"><small>Locale</small><strong>{{ entry.code }}</strong></div>
+      <div class="fact"><small>Writing system</small><strong>{{ writing_system }}</strong></div>
+      <div class="fact"><small>Configured voice profiles</small><strong>{% if voice_names %}{{ voice_names|length }}{% else %}See studio options{% endif %}</strong></div>
+    </section>
+    <section class="panel"><h2>Language, script, and regional voice settings</h2><p>{{ native_name }} is the native name shown for {{ entry.lang }}. The locale combines a language with a regional setting, so the same language may have separate options for different countries. This page uses the {{ writing_system }} writing system and {{ text_direction }} text direction. {{ writing_tip }} Pick the locale closest to your listeners, then use the studio’s voice picker to confirm the current provider options. Voice availability can change as providers update their catalogs.</p>
+      {% if voice_names %}<p><strong>Profiles currently configured for {{ entry.code }}:</strong> {{ voice_names|join(', ') }}.</p>{% endif %}
+    </section>
+    <section class="panel" id="locale-tool"><h2>Try {{ entry.lang }} text to speech</h2><p>Enter a short phrase to hear the selected locale. Review the result for names, numbers, and regional pronunciation before using it.</p>
+      <form id="locale-tts-form" data-language="{{ entry.code }}" aria-label="{{ entry.lang }} speech generator">
+        <label for="locale-tts-text"><strong>Text to speak</strong></label>
+        <textarea id="locale-tts-text" name="text" lang="{{ entry.code }}" dir="{{ 'rtl' if text_direction == 'right to left' else 'ltr' }}" maxlength="5000" required placeholder="Type or paste text in {{ entry.lang }}…" style="display:block;width:100%;min-height:110px;margin:10px 0 14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;resize:vertical">{% if sample %}{{ sample|e }}{% endif %}</textarea>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <label for="locale-tts-voice"><strong>Voice</strong></label>
+          <select id="locale-tts-voice" name="voice_type" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit">
+            <option value="female-1">Female voice 1</option><option value="female-2">Female voice 2</option><option value="female-3">Female voice 3</option><option value="female-4">Female voice 4</option><option value="female-5">Female voice 5</option>
+            <option value="male-1">Male voice 1</option><option value="male-2">Male voice 2</option><option value="male-3">Male voice 3</option><option value="male-4">Male voice 4</option><option value="male-5">Male voice 5</option>
+          </select>
+          <button id="locale-tts-submit" class="button" type="submit">Generate MP3</button>
+          <a id="locale-tts-download" class="chip" hidden>Download audio</a>
+        </div>
+        <p id="locale-tts-status" role="status" aria-live="polite"></p>
+        <audio id="locale-tts-audio" controls preload="none" hidden style="width:100%;margin-top:12px"></audio>
+      </form>
+    </section>
+    <section class="panel"><h2>Make audio in three steps</h2><div class="steps"><div class="step"><b>1. Enter your script</b><span>Paste or type the {{ entry.lang }} text you want spoken.</span></div><div class="step"><b>2. Check the locale and voice</b><span>The studio selects {{ entry.code }}; choose from the options shown above.</span></div><div class="step"><b>3. Generate and review</b><span>Listen to the result, adjust available speech controls in the full studio, and download the generated audio.</span></div></div></section>
+    {% if sample %}<section class="panel"><h2>A {{ entry.lang }} sample</h2><p>Use this short phrase to check pronunciation, then replace it with your own script in the studio.</p><blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ sample }}</blockquote><p><a href="/?language={{ entry.code }}#app">Open the studio with {{ entry.lang }} selected →</a></p></section>{% endif %}
+    <section class="panel faq"><h2>About {{ entry.lang }} text to speech</h2>
+      <details open><summary>How do I create {{ entry.lang }} speech?</summary><p>Open the studio from this page, enter your text, verify the {{ entry.code }} locale, select one of the voices shown there, and generate audio.</p></details>
+      <details><summary>Are regional voices identical across countries?</summary><p>No. Locale options are regional settings, and voice availability or pronunciation can differ. Check the selected locale and listen to the output before using it.</p></details>
+      <details><summary>Can I use any script or punctuation?</summary><p>You can enter Unicode text. For the best result, use text written in the selected language and review names, abbreviations, numbers, and punctuation in the generated audio.</p></details>
+      <details><summary>What are the available usage rights?</summary><p>Rights depend on the speech provider and how you plan to use the audio. Review the provider’s current terms and the destination platform’s rules before commercial publication.</p></details>
+    </section>
+    <section class="panel"><h2>Related language pages</h2><div class="related">{% for item in related %}<a class="chip" href="{{ item.url }}">{{ item.lang }} · {{ item.country }}</a>{% endfor %}<a class="chip" href="/languages">Browse all 104 language pages</a></div></section>
+  </main>
+  <footer><div class="wrap"><a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/contact">Contact</a><p>Voice options depend on the configured speech provider and can change.</p></div></footer>
+  <script>
+    (() => {
+      const form = document.getElementById('locale-tts-form');
+      if (!form) return;
+      const text = document.getElementById('locale-tts-text');
+      const submit = document.getElementById('locale-tts-submit');
+      const status = document.getElementById('locale-tts-status');
+      const audio = document.getElementById('locale-tts-audio');
+      const download = document.getElementById('locale-tts-download');
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!text.value.trim()) { text.focus(); status.textContent = 'Enter some text first.'; return; }
+        submit.disabled = true;
+        download.hidden = true;
+        audio.hidden = true;
+        status.textContent = 'Generating audio…';
+        const payload = new FormData();
+        payload.append('text', text.value.trim());
+        payload.append('language', form.dataset.language);
+        payload.append('voice_type', document.getElementById('locale-tts-voice').value);
+        payload.append('rate', '1'); payload.append('pitch', '0'); payload.append('volume', '100');
+        payload.append('style', 'general'); payload.append('format', 'mp3'); payload.append('natural_mode', 'true');
+        try {
+          const response = await fetch('/generate', { method: 'POST', body: payload });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.success) throw new Error(result.error || 'Audio generation failed. Please retry.');
+          audio.src = result.audio_data;
+          audio.hidden = false;
+          download.href = result.audio_data;
+          download.download = result.filename || 'voicepro-audio.mp3';
+          download.hidden = false;
+          status.textContent = 'Audio is ready. Listen and download it below.';
+        } catch (error) {
+          status.textContent = error.message || 'Could not generate audio. Please retry.';
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    })();
+  </script>
+  <script src="/static/site-nav.js?v=5" defer></script>
+</body>
+</html>

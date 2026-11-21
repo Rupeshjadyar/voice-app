@@ -65,6 +65,7 @@
     .footer-links a:hover { color: var(--a1); }
   
   </style>
+  <script src="/static/analytics.js" defer></script>
 </head>
 <body>
 
@@ -80,8 +81,8 @@
     <div class="nav-desktop" style="align-items:center;gap:6px;">
       <a href="/" class="nav-btn"><i class="fa-solid fa-house" style="margin-right:5px;"></i>Home</a>
       <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info" style="margin-right:5px;"></i>About</a>
-      <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:5px;"></i>Blog</a>
-      <a href="/tts/" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
+      <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:5px;"></i>How to use</a>
+      <a href="/#app" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
       <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:5px;"></i>Contact</a>
       <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:5px;"></i>Privacy</a>
       <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract" style="margin-right:5px;"></i>Terms</a>
@@ -89,15 +90,15 @@
         <i class="fa-solid fa-moon"></i>
       </button>
     </div>
-    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;" aria-label="Toggle navigation">
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" style="background:none;border:none;color:var(--muted);font-size:1.2rem;">
       <i class="fa-solid fa-bars"></i>
     </button>
   </div>
   <div id="mobile-menu" class="nav-mobile-menu">
     <a href="/" class="nav-btn"><i class="fa-solid fa-house" style="margin-right:8px;"></i>Home</a>
     <a href="/about" class="nav-btn"><i class="fa-solid fa-circle-info" style="margin-right:8px;"></i>About</a>
-    <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:8px;"></i>Blog</a>
-    <a href="/tts/" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:8px;"></i>Languages</a>
+    <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:8px;"></i>How to use</a>
+    <a href="/#app" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:8px;"></i>Languages</a>
     <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:8px;"></i>Contact</a>
     <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:8px;"></i>Privacy</a>
     <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract" style="margin-right:8px;"></i>Terms</a>
@@ -124,8 +125,8 @@
       <div class="footer-links">
         <a href="/">Home</a>
         <a href="/about">About</a>
-        <a href="/blog">Blog</a>
-        <a href="/tts/">Languages</a>
+        <a href="/#studio-guide">How to use</a>
+        <a href="/#app">Languages</a>
         <a href="/contact">Contact</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
@@ -137,9 +138,35 @@
 
   <script>
     function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      if (menu) menu.classList.toggle('active');
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu) return;
+    const isOpen = menu.classList.toggle('active');
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function closeMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (menu) menu.classList.remove('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu || !trigger) return;
+    if (menu.contains(event.target) && event.target.closest('a, button')) {
+      closeMobileMenu();
+    } else if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+      closeMobileMenu();
     }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileMenu();
+  });
+
     function toggleTheme() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       const target = current === 'light' ? 'dark' : 'light';

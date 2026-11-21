@@ -1,0 +1,522 @@
+{
+  "hi-IN": {
+    "native_name": "हिन्दी",
+    "flag": "🇮🇳",
+    "sample": "नमस्ते! VoicePro AI आपके टेक्स्ट को शानदार आवाज़ में बदलता है।"
+  },
+  "mr-IN": {
+    "native_name": "मराठी",
+    "flag": "🇮🇳",
+    "sample": "नमस्कार! VoicePro AI तुमच्या मजकुराचे आवाजात रूपांतर करते."
+  },
+  "gu-IN": {
+    "native_name": "ગુજરાતી",
+    "flag": "🇮🇳",
+    "sample": "નમસ્તે! VoicePro AI તમારા ટેક્સ્ટને અવાજમાં બદલે છે."
+  },
+  "ta-IN": {
+    "native_name": "தமிழ்",
+    "flag": "🇮🇳",
+    "sample": "வணக்கம்! VoicePro AI உங்கள் உரையை குரலாக மாற்றுகிறது."
+  },
+  "te-IN": {
+    "native_name": "తెలుగు",
+    "flag": "🇮🇳",
+    "sample": "నమస్కారం! VoicePro AI మీ వచనాన్ని కంఠస్వరంగా మారుస్తుంది."
+  },
+  "kn-IN": {
+    "native_name": "ಕನ್ನಡ",
+    "flag": "🇮🇳",
+    "sample": "ನಮಸ್ಕಾರ! VoicePro AI ನಿಮ್ಮ ಪಠ್ಯವನ್ನು ಧ್ವನಿಗೆ ಪರಿವರ್ತಿಸುತ್ತದೆ."
+  },
+  "ml-IN": {
+    "native_name": "മലയാളം",
+    "flag": "🇮🇳",
+    "sample": "നമസ്കാരം! VoicePro AI നിങ്ങളുടെ ടെക്‌സ്‌റ്റ് ശബ്ദമാക്കി മാറ്റുന്നു."
+  },
+  "bn-IN": {
+    "native_name": "বাংলা",
+    "flag": "🇮🇳",
+    "sample": "নমস্কার! VoicePro AI আপনার টেক্সটকে কণ্ঠস্বরে রূপান্তরিত করে।"
+  },
+  "pa-IN": {
+    "native_name": "ਪੰਜਾਬੀ",
+    "flag": "🇮🇳",
+    "sample": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! VoicePro AI ਤੁਹਾਡੇ ਟੈਕਸਟ ਨੂੰ ਆਵਾਜ਼ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।"
+  },
+  "or-IN": {
+    "native_name": "ଓଡ଼ିଆ",
+    "flag": "🇮🇳",
+    "sample": null
+  },
+  "bn-BD": {
+    "native_name": "বাংলা",
+    "flag": "🇧🇩",
+    "sample": "হ্যালো! VoicePro AI আপনার টেক্সটকে প্রাকৃতিক কণ্ঠে পরিণত করে।"
+  },
+  "ur-PK": {
+    "native_name": "اردو",
+    "flag": "🇵🇰",
+    "sample": "ہیلو! VoicePro AI آپ کے متن کو قدرتی آواز میں بدلتا ہے۔"
+  },
+  "ne-NP": {
+    "native_name": "नेपाली",
+    "flag": "🇳🇵",
+    "sample": "नमस्ते! VoicePro AI तपाईंको पाठलाई आवाजमा रूपान्तरण गर्छ।"
+  },
+  "si-LK": {
+    "native_name": "සිංහල",
+    "flag": "🇱🇰",
+    "sample": "ආයුබෝවන්! VoicePro AI ඔබේ පෙළ ස්වාභාවික කටහඬකට පරිවර්තනය කරයි."
+  },
+  "en-US": {
+    "native_name": "English",
+    "flag": "🇺🇸",
+    "sample": null
+  },
+  "en-GB": {
+    "native_name": "English",
+    "flag": "🇬🇧",
+    "sample": null
+  },
+  "en-AU": {
+    "native_name": "English",
+    "flag": "🇦🇺",
+    "sample": null
+  },
+  "en-IN": {
+    "native_name": "English",
+    "flag": "🇮🇳",
+    "sample": null
+  },
+  "en-CA": {
+    "native_name": "English",
+    "flag": "🇨🇦",
+    "sample": null
+  },
+  "en-ZA": {
+    "native_name": "English",
+    "flag": "🇿🇦",
+    "sample": null
+  },
+  "en-NG": {
+    "native_name": "English",
+    "flag": "🇳🇬",
+    "sample": null
+  },
+  "es-ES": {
+    "native_name": "Español",
+    "flag": "🇪🇸",
+    "sample": null
+  },
+  "es-MX": {
+    "native_name": "Español",
+    "flag": "🇲🇽",
+    "sample": null
+  },
+  "es-AR": {
+    "native_name": "Español",
+    "flag": "🇦🇷",
+    "sample": null
+  },
+  "es-CO": {
+    "native_name": "Español",
+    "flag": "🇨🇴",
+    "sample": null
+  },
+  "es-US": {
+    "native_name": "Español",
+    "flag": "🇺🇸",
+    "sample": null
+  },
+  "fr-FR": {
+    "native_name": "Français",
+    "flag": "🇫🇷",
+    "sample": null
+  },
+  "fr-CA": {
+    "native_name": "Français",
+    "flag": "🇨🇦",
+    "sample": null
+  },
+  "de-DE": {
+    "native_name": "Deutsch",
+    "flag": "🇩🇪",
+    "sample": null
+  },
+  "de-AT": {
+    "native_name": "Deutsch",
+    "flag": "🇦🇹",
+    "sample": null
+  },
+  "it-IT": {
+    "native_name": "Italiano",
+    "flag": "🇮🇹",
+    "sample": null
+  },
+  "pt-BR": {
+    "native_name": "Português",
+    "flag": "🇧🇷",
+    "sample": null
+  },
+  "pt-PT": {
+    "native_name": "Português",
+    "flag": "🇵🇹",
+    "sample": null
+  },
+  "nl-NL": {
+    "native_name": "Nederlands",
+    "flag": "🇳🇱",
+    "sample": null
+  },
+  "sv-SE": {
+    "native_name": "Svenska",
+    "flag": "🇸🇪",
+    "sample": null
+  },
+  "nb-NO": {
+    "native_name": "Norsk",
+    "flag": "🇳🇴",
+    "sample": null
+  },
+  "da-DK": {
+    "native_name": "Dansk",
+    "flag": "🇩🇰",
+    "sample": null
+  },
+  "fi-FI": {
+    "native_name": "Suomi",
+    "flag": "🇫🇮",
+    "sample": null
+  },
+  "pl-PL": {
+    "native_name": "Polski",
+    "flag": "🇵🇱",
+    "sample": null
+  },
+  "cs-CZ": {
+    "native_name": "Čeština",
+    "flag": "🇨🇿",
+    "sample": null
+  },
+  "sk-SK": {
+    "native_name": "Slovenčina",
+    "flag": "🇸🇰",
+    "sample": null
+  },
+  "hu-HU": {
+    "native_name": "Magyar",
+    "flag": "🇭🇺",
+    "sample": null
+  },
+  "ro-RO": {
+    "native_name": "Română",
+    "flag": "🇷🇴",
+    "sample": null
+  },
+  "bg-BG": {
+    "native_name": "Български",
+    "flag": "🇧🇬",
+    "sample": null
+  },
+  "hr-HR": {
+    "native_name": "Hrvatski",
+    "flag": "🇭🇷",
+    "sample": null
+  },
+  "uk-UA": {
+    "native_name": "Українська",
+    "flag": "🇺🇦",
+    "sample": "Привіт! VoicePro AI перетворює ваш текст на мову."
+  },
+  "ru-RU": {
+    "native_name": "Русский",
+    "flag": "🇷🇺",
+    "sample": "Привет! VoicePro AI превращает ваш текст в речь."
+  },
+  "el-GR": {
+    "native_name": "Ελληνικά",
+    "flag": "🇬🇷",
+    "sample": "Γεια σας! Το VoicePro AI μετατρέπει το κείμενό σας σε φωνή."
+  },
+  "tr-TR": {
+    "native_name": "Türkçe",
+    "flag": "🇹🇷",
+    "sample": "Merhaba! VoicePro AI metninizi doğal sese dönüştürür."
+  },
+  "ja-JP": {
+    "native_name": "日本語",
+    "flag": "🇯🇵",
+    "sample": "こんにちは！VoicePro AIがテキストを音声に変換します。"
+  },
+  "zh-CN": {
+    "native_name": "中文 (普通话)",
+    "flag": "🇨🇳",
+    "sample": "你好！VoicePro AI 将您的文字转换为自然语音。"
+  },
+  "zh-TW": {
+    "native_name": "中文 (繁體)",
+    "flag": "🇹🇼",
+    "sample": "您好！VoicePro AI 將您的文字轉換為自然語音。"
+  },
+  "zh-HK": {
+    "native_name": "粵語",
+    "flag": "🇭🇰",
+    "sample": "你好！VoicePro AI 將您嘅文字轉換為自然語音。"
+  },
+  "ko-KR": {
+    "native_name": "한국어",
+    "flag": "🇰🇷",
+    "sample": "안녕하세요! VoicePro AI가 텍스트를 음성으로 변환합니다."
+  },
+  "vi-VN": {
+    "native_name": "Tiếng Việt",
+    "flag": "🇻🇳",
+    "sample": "Xin chào! VoicePro AI chuyển đổi văn bản của bạn thành giọng nói."
+  },
+  "th-TH": {
+    "native_name": "ภาษาไทย",
+    "flag": "🇹🇭",
+    "sample": "สวัสดี! VoicePro AI แปลงข้อความของคุณเป็นเสียงพูดที่เป็นธรรมชาติ"
+  },
+  "id-ID": {
+    "native_name": "Bahasa Indonesia",
+    "flag": "🇮🇩",
+    "sample": "Halo! VoicePro AI mengubah teks Anda menjadi suara alami."
+  },
+  "ms-MY": {
+    "native_name": "Bahasa Melayu",
+    "flag": "🇲🇾",
+    "sample": "Helo! VoicePro AI menukar teks anda kepada suara semula jadi."
+  },
+  "fil-PH": {
+    "native_name": "Filipino",
+    "flag": "🇵🇭",
+    "sample": null
+  },
+  "ar-SA": {
+    "native_name": "العربية",
+    "flag": "🇸🇦",
+    "sample": "مرحباً! يحوّل VoicePro AI نصك إلى صوت طبيعي."
+  },
+  "ar-EG": {
+    "native_name": "العربية",
+    "flag": "🇪🇬",
+    "sample": "أهلاً! يحوّل VoicePro AI نصك إلى صوت طبيعي."
+  },
+  "fa-IR": {
+    "native_name": "فارسی",
+    "flag": "🇮🇷",
+    "sample": "سلام! VoicePro AI متن شما را به گفتار تبدیل می‌کند."
+  },
+  "he-IL": {
+    "native_name": "עברית",
+    "flag": "🇮🇱",
+    "sample": "!שלום! VoicePro AI ממיר את הטקסט שלך לדיבור טבעי"
+  },
+  "ka-GE": {
+    "native_name": "ქართული",
+    "flag": "🇬🇪",
+    "sample": "გამარჯობა! VoicePro AI თქვენს ტექსტს ბუნებრივ მეტყველებად გარდაქმნის."
+  },
+  "sw-KE": {
+    "native_name": "Kiswahili",
+    "flag": "🇰🇪",
+    "sample": "Habari! VoicePro AI inabadilisha maandishi yako kuwa sauti ya asili."
+  },
+  "am-ET": {
+    "native_name": "አማርኛ",
+    "flag": "🇪🇹",
+    "sample": "ሰላም! VoicePro AI ጽሑፍዎን ወደ ተፈጥሮ ድምጽ ይቀይረዋል።"
+  },
+  "zu-ZA": {
+    "native_name": "isiZulu",
+    "flag": "🇿🇦",
+    "sample": null
+  },
+  "af-ZA": {
+    "native_name": "Afrikaans",
+    "flag": "🇿🇦",
+    "sample": null
+  },
+  "lv-LV": {
+    "native_name": "Latviešu",
+    "flag": "🇱🇻",
+    "sample": null
+  },
+  "lt-LT": {
+    "native_name": "Lietuvių",
+    "flag": "🇱🇹",
+    "sample": null
+  },
+  "et-EE": {
+    "native_name": "Eesti",
+    "flag": "🇪🇪",
+    "sample": null
+  },
+  "az-AZ": {
+    "native_name": "Azərbaycan",
+    "flag": "🇦🇿",
+    "sample": null
+  },
+  "kk-KZ": {
+    "native_name": "Қазақша",
+    "flag": "🇰🇿",
+    "sample": null
+  },
+  "uz-UZ": {
+    "native_name": "Oʻzbek",
+    "flag": "🇺🇿",
+    "sample": null
+  },
+  "sq-AL": {
+    "native_name": "Shqip",
+    "flag": "🇦🇱",
+    "sample": null
+  },
+  "mk-MK": {
+    "native_name": "Македонски",
+    "flag": "🇲🇰",
+    "sample": null
+  },
+  "bs-BA": {
+    "native_name": "Bosanski",
+    "flag": "🇧🇦",
+    "sample": null
+  },
+  "sr-RS": {
+    "native_name": "Српски",
+    "flag": "🇷🇸",
+    "sample": null
+  },
+  "sl-SI": {
+    "native_name": "Slovenščina",
+    "flag": "🇸🇮",
+    "sample": null
+  },
+  "mt-MT": {
+    "native_name": "Malti",
+    "flag": "🇲🇹",
+    "sample": null
+  },
+  "cy-GB": {
+    "native_name": "Cymraeg",
+    "flag": "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
+    "sample": null
+  },
+  "ga-IE": {
+    "native_name": "Gaeilge",
+    "flag": "🇮🇪",
+    "sample": null
+  },
+  "ca-ES": {
+    "native_name": "Català",
+    "flag": "🇪🇸",
+    "sample": null
+  },
+  "is-IS": {
+    "native_name": "Íslenska",
+    "flag": "🇮🇸",
+    "sample": null
+  },
+  "mn-MN": {
+    "native_name": "Монгол",
+    "flag": "🇲🇳",
+    "sample": "Сайн уу! VoicePro AI таны текстийг байгалийн дуу хоолой болгон хувиргадаг."
+  },
+  "km-KH": {
+    "native_name": "ភាសាខ្មែរ",
+    "flag": "🇰🇭",
+    "sample": "សួស្ដី! VoicePro AI បំប្លែងអត្ថបទរបស់អ្នកទៅជាសំឡេងធម្មជាតិ។"
+  },
+  "lo-LA": {
+    "native_name": "ລາວ",
+    "flag": "🇱🇦",
+    "sample": null
+  },
+  "my-MM": {
+    "native_name": "မြန်မာ",
+    "flag": "🇲🇲",
+    "sample": null
+  },
+  "ps-AF": {
+    "native_name": "پښتو",
+    "flag": "🇦🇫",
+    "sample": null
+  },
+  "yo-NG": {
+    "native_name": "Yorùbá",
+    "flag": "🇳🇬",
+    "sample": null
+  },
+  "ha-NG": {
+    "native_name": "Hausa",
+    "flag": "🇳🇬",
+    "sample": null
+  },
+  "so-SO": {
+    "native_name": "Soomaali",
+    "flag": "🇸🇴",
+    "sample": null
+  },
+  "jv-ID": {
+    "native_name": "Basa Jawa",
+    "flag": "🇮🇩",
+    "sample": null
+  },
+  "gl-ES": {
+    "native_name": "Galego",
+    "flag": "🇪🇸",
+    "sample": null
+  },
+  "eu-ES": {
+    "native_name": "Euskara",
+    "flag": "🇪🇸",
+    "sample": null
+  },
+  "hy-AM": {
+    "native_name": "Հայերեն",
+    "flag": "🇦🇲",
+    "sample": null
+  },
+  "tk-TM": {
+    "native_name": "Türkmençe",
+    "flag": "🇹🇲",
+    "sample": null
+  },
+  "ky-KG": {
+    "native_name": "Кыргызча",
+    "flag": "🇰🇬",
+    "sample": null
+  },
+  "nl-BE": {
+    "native_name": "Nederlands",
+    "flag": "🇧🇪",
+    "sample": null
+  },
+  "fr-BE": {
+    "native_name": "Français",
+    "flag": "🇧🇪",
+    "sample": null
+  },
+  "de-CH": {
+    "native_name": "Deutsch",
+    "flag": "🇨🇭",
+    "sample": null
+  },
+  "fr-CH": {
+    "native_name": "Français",
+    "flag": "🇨🇭",
+    "sample": null
+  },
+  "ar-AE": {
+    "native_name": "العربية",
+    "flag": "🇦🇪",
+    "sample": null
+  },
+  "ar-MA": {
+    "native_name": "العربية",
+    "flag": "🇲🇦",
+    "sample": null
+  }
+}

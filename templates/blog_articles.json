@@ -1,0 +1,168 @@
+[
+  {
+    "slug": "100-languages-and-voices-guide",
+    "title": "How to Choose a Text-to-Speech Language and Voice",
+    "description": "Learn the difference between a language, regional locale, and voice profile, then test pronunciation before creating longer audio.",
+    "intro": "A language list can show many choices, but the useful choice is the one that matches the way your audience speaks and the voice options the tool currently supports. This guide explains how to compare locales and test a short sample before committing to a full script.",
+    "sections": [
+      {"heading": "Language, locale, and voice profile are different", "paragraphs": ["A language identifies the spoken language, while a locale adds a regional setting such as English in the United States or India. A voice profile is the specific voice selected for synthesis. One language can have several locales, and available voice profiles can differ between them.", "The VoicePro directory lists 104 language and regional options. Treat that as a directory count, not a promise of 104 distinct voice models. Open the selected locale in the studio and use the voice choices shown there."], "bullets": []},
+      {"heading": "Choose for the listener, not just the keyword", "paragraphs": ["Start with the language and region your listeners expect. If a script contains regional names, idioms, or borrowed words, use a locale that handles those words naturally. For a bilingual script, test a passage that includes both languages before generating the whole recording."], "bullets": ["Match the locale to the audience's pronunciation expectations.", "Compare the voices actually listed for that locale.", "Listen to names, numbers, abbreviations, and code-switching in a short sample."]},
+      {"heading": "Test the script before producing a long file", "paragraphs": ["Use a short representative paragraph with the same punctuation and vocabulary as the final script. Listen for misread abbreviations, awkward pauses, and words that need spelling out. Change punctuation or divide a difficult sentence if the result is unclear.", "Voice catalogs change. Recheck the current options in the studio instead of relying on a fixed voice count in an old article or screenshot."], "bullets": []},
+      {"heading": "Browse the current language directory", "paragraphs": ["The language directory links each locale to a page with its writing system, a sample phrase where available, and a locale-selected speech form. Use it to compare the current setup, then review the generated audio before publishing."], "bullets": []}
+    ],
+    "tool_href": "/languages",
+    "tool_label": "Browse all language and regional options",
+    "related": ["what-is-ai-text-to-speech", "convert-text-to-mp3-free", "hindi-text-to-speech-guide"]
+  },
+  {
+    "slug": "what-is-ai-text-to-speech",
+    "title": "What Is Text-to-Speech? A Practical Guide",
+    "description": "Understand how text-to-speech turns written words into audio, what to check in the result, and where synthetic speech is useful.",
+    "intro": "Text-to-speech, often shortened to TTS, converts written text into spoken audio. A listener can use it to hear a document, or a creator can generate narration for a project. The result depends on the language, voice, text formatting, and speech engine selected.",
+    "sections": [
+      {"heading": "How a text-to-speech tool works", "paragraphs": ["A TTS service receives text and voice settings, processes the text with a speech engine, and returns audio. Neural synthesis systems model speech patterns to produce more natural timing and pronunciation than older rule-based systems, but they can still misread names, abbreviations, and unusual formatting.", "VoicePro submits the text and selected settings to its configured speech provider to create audio. Review the site's privacy notice and the provider's terms before sending sensitive material."], "bullets": []},
+      {"heading": "Where TTS can help", "paragraphs": ["TTS can support draft narration, study materials, accessibility workflows, prototype voice prompts, and content in languages where a suitable voice is available. It can make a written draft easier to preview and revise, but a generated voice does not automatically replace an accessible text version or a human review."], "bullets": []},
+      {"heading": "What to check in generated speech", "paragraphs": ["Listen to a short test before producing a longer file. Check the names, acronyms, numbers, punctuation, pace, and tone. Try a different voice or adjust the script if a phrase sounds unclear. A voice may sound different across languages, and style controls are not necessarily available for every voice."], "bullets": ["Use the intended language and regional locale.", "Write punctuation where you want pauses.", "Keep the source text available for corrections and accessibility.", "Check current usage rights before commercial publication."]},
+      {"heading": "Try a short example", "paragraphs": ["Start with one paragraph in the language you plan to use. Compare the audio with the text, make corrections, and only then prepare the full script. The VoicePro studio supports MP3 and WAV downloads; choose the format that fits your editing workflow."], "bullets": []}
+    ],
+    "tool_href": "/",
+    "tool_label": "Open the text-to-speech studio",
+    "related": ["convert-text-to-mp3-free", "tts-accessibility", "100-languages-and-voices-guide"]
+  },
+  {
+    "slug": "convert-text-to-mp3-free",
+    "title": "How to Convert Text to MP3 Online",
+    "description": "A step-by-step workflow for preparing text, selecting a voice, generating speech, and downloading an MP3 file.",
+    "intro": "Converting text to MP3 is a short workflow: prepare the script, choose a language and voice, generate a sample, listen for errors, and download the result. Reviewing a small sample first can save time when the text contains names, numbers, or abbreviations.",
+    "sections": [
+      {"heading": "Prepare the text", "paragraphs": ["Remove accidental line breaks, expand abbreviations that might be read incorrectly, and add punctuation where you want pauses. For a long script, split it into sections that are easy to review and edit. VoicePro currently accepts up to 5,000 characters per generation request; check the live tool for current limits."], "bullets": []},
+      {"heading": "Select the language and voice", "paragraphs": ["Choose the locale that best matches the script and intended audience. Select from the voice profiles currently shown for that locale. If the tool offers speech controls, make small changes and listen again rather than changing several settings at once."], "bullets": []},
+      {"heading": "Generate, review, and download", "paragraphs": ["Generate a short test and listen from beginning to end. Check pronunciation, pauses, and any clipped words. Edit the source text or settings when needed, then generate the remaining sections. Download MP3 for a compact file that is easy to share, or choose WAV when your editing workflow needs uncompressed audio."], "bullets": ["Keep the original text so you can correct a mistake later.", "Name each file by lesson, chapter, or clip to avoid mixing sections.", "Listen to the exported file, not only the in-page preview."]},
+      {"heading": "If something goes wrong", "paragraphs": ["If generation fails, shorten the text and retry, confirm the selected locale, and check whether the chosen voice is currently available. If the audio is silent or ends early, try a smaller section and review the downloaded file in another player. Do not assume a repeated error means the text is lost; keep a local copy of the script."], "bullets": []},
+      {"heading": "Check permissions before sharing", "paragraphs": ["The right to use generated audio depends on the speech provider's terms and the rules of the place where you publish it. Read those terms before using a file in a paid advertisement, monetized channel, or commercial product."], "bullets": []}
+    ],
+    "tool_href": "/",
+    "tool_label": "Convert a short text sample",
+    "related": ["what-is-ai-text-to-speech", "voice-customization-guide", "free-vs-paid-tts-tools"]
+  },
+  {
+    "slug": "hindi-text-to-speech-guide",
+    "title": "Hindi Text-to-Speech: Script and Pronunciation Tips",
+    "description": "Practical tips for generating Hindi speech: use Devanagari text, test names and numbers, and review pronunciation before publishing.",
+    "intro": "A good Hindi voice-over starts with clean Hindi text and a short pronunciation check. Use the Hindi (India) locale when it fits your audience, then listen for words, names, and numbers that need a different spelling or pause.",
+    "sections": [
+      {"heading": "Write a clean Devanagari script", "paragraphs": ["Hindi is commonly written in Devanagari. Enter the words in the script you want spoken, and avoid mixing Roman spellings unless the text itself is bilingual. Add punctuation to show sentence boundaries and pauses. For technical terms or brand names, test how the voice reads them before recording the full script."], "bullets": []},
+      {"heading": "Use a short pronunciation sample", "paragraphs": ["Try a representative line such as: नमस्ते, आज हम हिंदी में एक छोटा सा वाक्य सुनेंगे। Listen for the words that matter most to your audience. If a name or acronym sounds wrong, try a common written form, add a pause, or spell the term out in the way that gives the voice a clearer cue."], "bullets": []},
+      {"heading": "Choose the locale and voice shown in the studio", "paragraphs": ["Select Hindi (India) and review the available voice profiles in the current picker. Profiles and provider options may change, so avoid relying on a fixed count from an old guide. Generate a brief sample at the pace you expect to use in the finished audio."], "bullets": []},
+      {"heading": "Review the complete audio", "paragraphs": ["Check dates, prices, phone numbers, English product names, and abbreviations carefully. A listener should be able to follow the narration without guessing what a number means. VoicePro accepts up to 5,000 characters per generation request at the time of this update; split longer scripts into sections and listen to each export."], "bullets": ["Keep a transcript alongside audio used for lessons or public information.", "Do not publish sensitive text unless the provider's processing terms are acceptable.", "Check the provider's current commercial-use terms before monetizing the audio."]}
+    ],
+    "tool_href": "/tts/hindi-text-to-speech-india",
+    "tool_label": "Try the Hindi text-to-speech page",
+    "related": ["marathi-text-to-speech-guide", "convert-text-to-mp3-free", "100-languages-and-voices-guide"]
+  },
+  {
+    "slug": "ai-voiceover-youtube",
+    "title": "Planning an AI Voice-over for a YouTube Video",
+    "description": "A practical checklist for writing, generating, editing, and reviewing synthetic narration for a video project.",
+    "intro": "Synthetic narration can help with a draft or a finished video voice-over, but the creator still needs to write an original script and review the audio. A clear workflow makes pronunciation, editing, and permissions easier to manage.",
+    "sections": [
+      {"heading": "Write for listening", "paragraphs": ["Use short sentences, explain unfamiliar terms, and put punctuation where a listener needs a pause. Read the text aloud yourself before generating it. This often reveals long sentences, repeated phrases, or transitions that are hard to follow."], "bullets": []},
+      {"heading": "Generate a test before the full narration", "paragraphs": ["Select a language and voice that fit the script. Generate one representative paragraph and listen with the intended video context in mind. Check names, numbers, pronunciations, and pacing. Change one control at a time so you can tell which adjustment helped."], "bullets": []},
+      {"heading": "Edit with the visuals", "paragraphs": ["Place the narration against the video timeline and leave room for pauses, demonstrations, and on-screen text. Keep subtitles or a transcript available for viewers who watch without sound or need text alternatives. Review the exported video on a phone as well as on a computer."], "bullets": []},
+      {"heading": "Check rights and platform rules", "paragraphs": ["A generated audio file is not automatically cleared for every commercial use. Check the speech provider's terms, any rights attached to the script or source audio, and the current rules of the platform where you publish. Do not clone or imitate a real person's voice without their permission."], "bullets": ["Keep a copy of the source script and final audio.", "Disclose synthetic media where the platform or context requires it.", "Avoid using a generated voice to mislead viewers about who is speaking."]}
+    ],
+    "tool_href": "/",
+    "tool_label": "Create a short voice-over sample",
+    "related": ["convert-text-to-mp3-free", "voice-customization-guide", "free-vs-paid-tts-tools"]
+  },
+  {
+    "slug": "voice-customization-guide",
+    "title": "How to Adjust Text-to-Speech Speed, Pitch, and Style",
+    "description": "Understand common speech controls and use a simple listening process to find settings that suit your script.",
+    "intro": "Speech controls can change how a narration feels, but more adjustment is not always better. Start with a natural baseline, change one setting at a time, and listen to the same sentence after each change.",
+    "sections": [
+      {"heading": "Speed changes pacing", "paragraphs": ["A slower rate can make instructions easier to follow, while a faster rate can make a short announcement feel more energetic. If speech becomes difficult to understand, return toward the default and shorten the sentence instead of pushing the rate further."], "bullets": []},
+      {"heading": "Pitch changes perceived tone", "paragraphs": ["Pitch can make a voice sound higher or lower, but extreme changes may sound unnatural or reduce clarity. Make small adjustments and compare them on the same phrase. Choose a setting that fits the content without distracting the listener."], "bullets": []},
+      {"heading": "Volume and speaking style", "paragraphs": ["Volume affects output level. Check it against background music and other clips in your editor. Speaking styles such as cheerful or newscast may be offered only for some voices or providers; use the options currently visible in the studio rather than assuming every combination is supported."], "bullets": []},
+      {"heading": "A simple A/B listening method", "paragraphs": ["Choose a sentence with a question, a long word, and a number. Export one version using the default settings, then create another with one change. Compare clarity, pace, and consistency at the same playback volume. Save the selected values with the project so later sections sound similar."], "bullets": ["Prioritize clear pronunciation over dramatic effects.", "Use the same sample sentence for each comparison.", "Listen on the type of device your audience is likely to use."]}
+    ],
+    "tool_href": "/",
+    "tool_label": "Try the available speech controls",
+    "related": ["convert-text-to-mp3-free", "what-is-ai-text-to-speech", "ai-voiceover-youtube"]
+  },
+  {
+    "slug": "free-vs-paid-tts-tools",
+    "title": "Free and Paid Text-to-Speech Tools: What to Compare",
+    "description": "Compare TTS services by voice coverage, usage limits, privacy, rights, reliability, and support instead of marketing claims alone.",
+    "intro": "A free browser tool and a paid speech service can serve different jobs. Compare them against the work you need to do: the languages required, how much audio you generate, whether you need an API, and what support or rights your project needs.",
+    "sections": [
+      {"heading": "Start with the workload", "paragraphs": ["For occasional drafts, a browser-based tool may be enough. A team producing regular content may need saved projects, batch processing, an API, service guarantees, or centralized billing. Write down the expected number of characters or audio minutes before comparing plans."], "bullets": []},
+      {"heading": "Compare the details that affect your output", "paragraphs": ["Test the same paragraph in each service and listen for pronunciation and consistency. Check whether your languages and regional voices are supported, what output formats are offered, how rate limits work, and whether the tool handles the length of your scripts."], "bullets": ["Available languages and regional voice profiles.", "Character limits, quotas, and overage charges.", "Commercial-use terms and attribution requirements.", "Privacy, retention, and provider subprocessors.", "Availability, support, and API documentation."]},
+      {"heading": "Calculate total cost", "paragraphs": ["A plan's headline price may not include usage overages, storage, team seats, or the time required to edit poor output. Estimate a typical month using your real workload. Recheck current pricing directly with each provider because plans can change."], "bullets": []},
+      {"heading": "Choose based on evidence", "paragraphs": ["Create a short test that includes your real language, names, numbers, and punctuation. Keep the source text and generated audio, then compare quality and workflow fit. VoicePro's browser studio can be used to test a short sample without an account; check the live interface for current limits and options. No tool is automatically the best choice for every project."], "bullets": []}
+    ],
+    "tool_href": "/",
+    "tool_label": "Test a short sample in VoicePro",
+    "related": ["convert-text-to-mp3-free", "100-languages-and-voices-guide", "voice-customization-guide"]
+  },
+  {
+    "slug": "tts-for-accessibility",
+    "title": "Using Text-to-Speech in Accessible Learning and Websites",
+    "description": "Use speech as an additional way to access content while preserving readable text, useful controls, and keyboard support.",
+    "intro": "Text-to-speech can give people another way to consume written material, but a generated audio file should complement accessible text rather than replace it. Design the workflow so listeners can choose when to play, pause, stop, and revisit the original words.",
+    "sections": [
+      {"heading": "Keep the text available", "paragraphs": ["A transcript lets people search, skim, quote, and read at their own pace. For learning material, keep headings and lists in the written version and make the audio easy to find near the matching section. Do not make audio the only way to access essential information."], "bullets": []},
+      {"heading": "Give listeners control", "paragraphs": ["Use a player with clear play, pause, and volume controls. Where possible, let listeners restart a section and adjust playback speed. Keyboard users should be able to reach the controls and understand their labels. Check the experience with a keyboard and more than one screen size."], "bullets": []},
+      {"heading": "Prepare text for listening", "paragraphs": ["Write descriptive headings, explain abbreviations, and avoid relying on visual references such as 'the item on the left' without naming the item. Test pronunciation for names, symbols, and numbers. A language-specific voice may improve a sample, but always review the output with a listener who understands the content."], "bullets": []},
+      {"heading": "Treat TTS as one part of accessibility", "paragraphs": ["Text-to-speech does not by itself make a site accessible or guarantee that every user can understand the output. Provide the original text, clear navigation, captions for video, and alternatives that match the needs of your audience. Test with real users when the material is important."], "bullets": []}
+    ],
+    "tool_href": "/",
+    "tool_label": "Create an audio sample",
+    "related": ["elearning-audio-workflow", "what-is-ai-text-to-speech", "convert-text-to-mp3-free"]
+  },
+  {
+    "slug": "elearning-audio-workflow",
+    "title": "A Practical Text-to-Speech Workflow for E-Learning",
+    "description": "Prepare lesson scripts, generate short narration sections, check terminology, and keep transcripts aligned with audio.",
+    "intro": "A reliable lesson-audio workflow starts with the learning objective and the written lesson, not the voice setting. Write and review the text first, then generate narration in sections that learners can follow and revisit.",
+    "sections": [
+      {"heading": "Write for a listener", "paragraphs": ["Use one main idea per paragraph, explain unfamiliar terms, and make transitions explicit. Replace visual-only instructions with descriptions that make sense when heard. Keep a written version of the lesson so learners can read, search, and review the same content."], "bullets": []},
+      {"heading": "Generate in reviewable sections", "paragraphs": ["Split the script by topic or slide rather than creating one very long file. Generate a short sample first, then check the voice, pace, and pronunciation of course vocabulary. Save each file with a clear lesson and section name."], "bullets": []},
+      {"heading": "Check terminology and numbers", "paragraphs": ["Listen for names, dates, formulas, abbreviations, and borrowed terms. If a term is read incorrectly, consider adding a pronunciation note to the script or providing the written definition alongside the audio. Ask a subject-matter reviewer to check the meaning, not only the sound."], "bullets": []},
+      {"heading": "Keep audio and lesson text in sync", "paragraphs": ["When the lesson changes, update the transcript and regenerate only the affected sections. Keep a simple version record so instructors can identify which audio matches which lesson. Test the published player with keyboard navigation and on mobile before sharing the course."], "bullets": ["Offer the lesson text next to its audio.", "Use consistent filenames and volume across sections.", "Check the speech provider's rights and privacy terms before sharing course audio."]}
+    ],
+    "tool_href": "/",
+    "tool_label": "Generate a sample lesson narration",
+    "related": ["tts-accessibility", "convert-text-to-mp3-free", "voice-customization-guide"]
+  },
+  {
+    "slug": "marathi-text-to-speech-guide",
+    "title": "Marathi Text-to-Speech: Script and Listening Tips",
+    "description": "Prepare Marathi text in Devanagari, choose the Marathi locale, and review names and numbers in a short generated sample.",
+    "intro": "When creating Marathi narration, use the Marathi locale and prepare the text in the script intended for your audience. A short listening check helps catch pronunciation issues before you generate or publish a longer recording.",
+    "sections": [
+      {"heading": "Enter Marathi text and choose its locale", "paragraphs": ["Marathi is commonly written in Devanagari. Select the Marathi locale shown in the studio, then enter a representative line such as: नमस्कार, तुम्ही कसे आहात? आजचा धडा सुरू करूया. If your material mixes Marathi with English product names, test those transitions too."], "bullets": []},
+      {"heading": "Listen for the words that matter", "paragraphs": ["Check personal names, place names, dates, prices, and abbreviations. If one word sounds unclear, revise the text or add punctuation around the phrase, then generate the sample again. Do not assume a voice that works well for Hindi will pronounce every Marathi phrase the same way."], "bullets": []},
+      {"heading": "Review the current voice options", "paragraphs": ["Voice choices can change as speech providers update their catalogs. Use the profiles currently listed for Marathi in the studio, compare a short sample, and choose the version that listeners understand most easily."], "bullets": []},
+      {"heading": "Prepare longer audio in sections", "paragraphs": ["VoicePro currently accepts up to 5,000 characters per generation request. Divide a longer script into sections, keep the written version, and check that the exported files start and end cleanly. Confirm provider terms before using generated audio commercially."], "bullets": []}
+    ],
+    "tool_href": "/tts/marathi-text-to-speech-india",
+    "tool_label": "Try the Marathi text-to-speech page",
+    "related": ["hindi-text-to-speech-guide", "convert-text-to-mp3-free", "100-languages-and-voices-guide"]
+  },
+  {
+    "slug": "tts-for-podcasters",
+    "title": "Using Text-to-Speech in a Podcast Workflow",
+    "description": "Plan, generate, edit, and review synthetic narration for podcast segments while keeping rights and listener expectations in view.",
+    "intro": "Text-to-speech can be useful for a draft, a short announcement, or a narrated segment. A podcast still needs editorial judgment: the script, voice, edits, and disclosure choices should fit the show and its audience.",
+    "sections": [
+      {"heading": "Decide what should be narrated", "paragraphs": ["Choose the specific segment where synthetic speech helps. Write the script for listening, keep sentences easy to follow, and mark transitions or pauses. For interviews or personal stories, consider whether a generated voice fits the subject and the expectations of the people involved."], "bullets": []},
+      {"heading": "Test the voice and pacing", "paragraphs": ["Generate a short sample with the names, numbers, and terminology that appear in the episode. Listen at the target playback level and adjust the script before making the full segment. A clean pronunciation is more useful than a dramatic style that distracts from the message."], "bullets": []},
+      {"heading": "Edit and quality-check the export", "paragraphs": ["Place the generated segment in the episode timeline, check transitions into and out of it, and listen on headphones and a phone speaker. Keep the final transcript or show notes aligned with the spoken content. Save the source script so corrections can be made without reconstructing it."], "bullets": []},
+      {"heading": "Check permissions and disclose clearly", "paragraphs": ["Review the speech provider's current terms for the intended use, as well as the podcast host's rules. Do not clone a real speaker's voice without permission. Explain the use of synthetic narration where that information would matter to listeners or is required by the platform."], "bullets": []}
+    ],
+    "tool_href": "/",
+    "tool_label": "Create a short narration sample",
+    "related": ["ai-voiceover-youtube", "voice-customization-guide", "free-vs-paid-tts-tools"]
+  }
+]

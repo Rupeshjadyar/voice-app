@@ -3,6 +3,8 @@ __pycache__/
 *.pyo
 *.pyd
 .env
+.env.local
+.vercel/
 .DS_Store
 *.wav
 *.mp3

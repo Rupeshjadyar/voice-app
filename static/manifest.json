@@ -1,7 +1,7 @@
 {
   "name": "VoicePro TTS Studio",
   "short_name": "VoicePro",
-  "description": "Free AI Text to Speech — 100+ languages, neural voices, MP3 download. No login needed.",
+  "description": "Text-to-speech studio with selectable language and voice options. Availability varies by voice and provider.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,7 +11,7 @@
   "lang": "en",
   "icons": [
     {
-      "src": "/favicon.png",
+      "src": "/static/favicon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
@@ -39,7 +39,7 @@
       "short_name": "Generate",
       "description": "Generate AI voice from text",
       "url": "/",
-      "icons": [{ "src": "/favicon.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/static/favicon.png", "sizes": "192x192" }]
     }
   ],
   "prefer_related_applications": false

@@ -1,0 +1,58 @@
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav__bar">
+    <a class="site-nav__brand" href="/" aria-label="VoicePro home">
+      <span class="site-nav__logo" aria-hidden="true"><i class="fa-solid fa-microphone-lines"></i></span>
+      <span>Voice<span class="site-nav__brand-accent">Pro</span></span>
+    </a>
+
+    <div class="site-nav__desktop" aria-label="Primary links">
+      <a class="site-nav__link" data-nav-item data-nav-priority="100" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="90" href="/?view=voices"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Voice Library</a>
+      <details class="site-nav__dropdown" data-nav-item data-nav-priority="80">
+        <summary class="site-nav__link site-nav__dropdown-trigger" aria-expanded="false" aria-controls="site-tools-menu">
+          <i class="fa-solid fa-toolbox" aria-hidden="true"></i>All Tools <i class="fa-solid fa-chevron-down site-nav__chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="site-nav__dropdown-menu" id="site-tools-menu">
+          <a href="/" class="site-nav__tool">
+            <span class="site-nav__tool-icon site-nav__tool-icon--blue"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>
+            <span><strong>Text to Speech (AI TTS)</strong><small>Generate speech with available voices</small></span>
+          </a>
+          <a href="/audio-editor" class="site-nav__tool">
+            <span class="site-nav__tool-icon site-nav__tool-icon--violet"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+            <span><strong>Audio Editor Studio</strong><small>Edit and refine audio</small></span>
+          </a>
+          <a href="/voice-cloning" class="site-nav__tool">
+            <span class="site-nav__tool-icon site-nav__tool-icon--pink"><i class="fa-solid fa-dna" aria-hidden="true"></i></span>
+            <span><strong>Voice Sample Matching</strong><small>Try the experimental voice feature</small></span>
+          </a>
+          <a href="/languages" class="site-nav__tool">
+            <span class="site-nav__tool-icon site-nav__tool-icon--green"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+            <span><strong>Available Languages</strong><small>Browse language and locale options</small></span>
+          </a>
+        </div>
+      </details>
+      <a class="site-nav__link" data-nav-item data-nav-priority="70" href="/languages"><i class="fa-solid fa-globe" aria-hidden="true"></i>Languages</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="60" href="/blog"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Guides</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="50" href="/#studio-guide"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>How to use</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="40" href="/about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>About</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="30" href="/contact"><i class="fa-solid fa-headset" aria-hidden="true"></i>Contact</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="20" href="/privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Privacy</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="18" href="/terms"><i class="fa-solid fa-file-contract" aria-hidden="true"></i>Terms</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="12" href="/disclaimer"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Disclaimer</a>
+      <a class="site-nav__link" data-nav-item data-nav-priority="8" href="/cookies"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>Cookies</a>
+      {% if home_navigation|default(false) %}
+      <button id="pwa-install-btn" type="button" data-nav-item data-nav-priority="5" onclick="triggerPWAInstall()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;cursor:pointer;font-size:.78rem;font-weight:700;white-space:nowrap" aria-label="Install VoicePro App"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>Install App</button>
+      {% endif %}
+    </div>
+
+    <button class="site-nav__theme" type="button" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle light and dark theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    <button class="site-nav__mobile-trigger" type="button" aria-label="Open navigation menu" aria-controls="site-mobile-menu" aria-expanded="false">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="site-nav__mobile-menu" id="site-mobile-menu" hidden>
+    <div class="site-nav__mobile-label">More navigation</div>
+    <div class="site-nav__overflow-links" id="site-nav-overflow-links"></div>
+  </div>
+</nav>

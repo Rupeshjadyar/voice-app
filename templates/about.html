@@ -224,6 +224,7 @@
       margin-top: 1px;
     }
   </style>
+  <script src="/static/analytics.js" defer></script>
 </head>
 <body>
 
@@ -249,7 +250,7 @@
             <div class="nav-dropdown-icon" style="background:rgba(59,158,255,0.12);color:var(--a1);"><i class="fa-solid fa-microphone-lines"></i></div>
             <div class="nav-dropdown-text">
               <span class="nav-dropdown-title">Text to Speech (AI TTS)</span>
-              <span class="nav-dropdown-desc">100+ languages & natural neural AI voices</span>
+              <span class="nav-dropdown-desc">104 language and locale options; voices vary by option</span>
             </div>
           </a>
           <a href="/audio-editor" class="nav-dropdown-item">
@@ -262,23 +263,23 @@
           <a href="/voice-cloning" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(219,39,119,0.12);color:var(--a3);"><i class="fa-solid fa-dna"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">AI Voice Cloning <span class="nav-dropdown-badge">PRO</span></span>
-              <span class="nav-dropdown-desc">Clone any voice in any language with auto detect</span>
+              <span class="nav-dropdown-title">Voice Sample Matching</span>
+              <span class="nav-dropdown-desc">Try an experimental voice sample feature; provider and language support vary.</span>
             </div>
           </a>
-          <a href="/tts/" class="nav-dropdown-item">
+          <a href="/#app" class="nav-dropdown-item">
             <div class="nav-dropdown-icon" style="background:rgba(16,185,129,0.12);color:var(--ok);"><i class="fa-solid fa-globe"></i></div>
             <div class="nav-dropdown-text">
-              <span class="nav-dropdown-title">All Languages Directory</span>
-              <span class="nav-dropdown-desc">Browse regional & global dialect engines</span>
+              <span class="nav-dropdown-title">Available Languages</span>
+              <span class="nav-dropdown-desc">Browse supported language and locale options.</span>
             </div>
           </a>
         </div>
       </div>
 
       <a href="/about" class="nav-btn nav-active"><i class="fa-solid fa-circle-info"></i>About</a>
-      <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper"></i>Blog</a>
-      <a href="/tts/" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
+      <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper"></i>How to use</a>
+      <a href="/#app" class="nav-btn"><i class="fa-solid fa-globe" style="margin-right:5px;"></i>Languages</a>
       <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:5px;"></i>Contact</a>
       <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:5px;"></i>Privacy</a>
       <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract" style="margin-right:5px;"></i>Terms</a>
@@ -286,7 +287,7 @@
         <i class="fa-solid fa-moon"></i>
       </button>
     </div>
-    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;" aria-label="Toggle navigation">
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" style="background:none;border:none;color:var(--muted);font-size:1.2rem;">
       <i class="fa-solid fa-bars"></i>
     </button>
   </div>
@@ -294,11 +295,11 @@
     <div style="font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:6px 12px 2px;">⚡ All Audio Tools</div>
     <a href="/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-microphone-lines" style="color:var(--a1);"></i>Text to Speech (AI TTS)</a>
     <a href="/audio-editor" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-sliders" style="color:var(--a2);"></i>Audio Editor Studio</a>
-    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>AI Voice Cloning <span style="font-size:0.62rem;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;padding:1px 5px;border-radius:100px;margin-left:6px;font-weight:700;">PRO</span></a>
-    <a href="/tts/" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>All Languages TTS</a>
+    <a href="/voice-cloning" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-dna" style="color:var(--a3);"></i>Voice Sample Matching</a>
+    <a href="/#app" class="nav-btn" onclick="toggleMobileMenu()"><i class="fa-solid fa-globe" style="color:var(--ok);"></i>Available Languages</a>
     <div style="height:1px;background:var(--border);margin:4px 0;"></div>
     <a href="/about" class="nav-btn nav-active"><i class="fa-solid fa-circle-info" style="margin-right:8px;"></i>About</a>
-    <a href="/blog" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:8px;"></i>Blog</a>
+    <a href="/#studio-guide" class="nav-btn"><i class="fa-solid fa-newspaper" style="margin-right:8px;"></i>How to use</a>
     <a href="/contact" class="nav-btn"><i class="fa-solid fa-headset" style="margin-right:8px;"></i>Contact</a>
     <a href="/privacy" class="nav-btn"><i class="fa-solid fa-shield-halved" style="margin-right:8px;"></i>Privacy</a>
     <a href="/terms" class="nav-btn"><i class="fa-solid fa-file-contract" style="margin-right:8px;"></i>Terms</a>
@@ -309,192 +310,32 @@
 </nav>
 <div style="height:60px;"></div>
 
-<div class="content-wrap">
+<main class="content-wrap">
   <h1 style="font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:16px;"><span class="tg">About VoicePro</span></h1>
-  <p>VoicePro TTS Studio is a free, browser-based AI text-to-speech platform built to make professional-quality voice generation accessible to everyone — content creators, educators, developers, and small businesses — without subscriptions, accounts, or software to install.</p>
+  <p>VoicePro is a browser-based text-to-speech and audio editing project maintained by Rupesh Jadyar, an independent developer in Maharashtra, India.</p>
+  <section class="policy-section">
+    <h2>What the studio does</h2>
+    <p>Enter text, choose an available language and voice, adjust speech controls, preview generated audio and download the available output formats. The app includes single-voice and multi-voice workflows, a browser audio editor and an experimental voice sample feature.</p>
+    <p>The language directory contains 104 language and locale pages, while the studio currently lists 108 runtime language and locale choices. Voice availability, output quality and provider response can vary across those choices. Each speech request accepts up to 5,000 characters; the main studio can split up to 15,000 characters into separate parts with standard voices.</p>
+  </section>
+  <section class="policy-section">
+    <h2>How requests are handled</h2>
+    <p>Speech is generated by configured third-party speech providers. Text and selected options are sent to the provider needed to create the audio. The experimental voice sample feature may also send a recording and target text to a provider. Read the <a href="/privacy">Privacy Policy</a> for the current data handling details.</p>
+  </section>
+  <section class="policy-section">
+    <h2>Project updates and support</h2>
+    <p>VoicePro is maintained as an independent project. Feature availability may change as upstream providers and hosting services change. For a question or bug report, use the <a href="/contact">Contact page</a>.</p>
+  </section>
+  <p style="margin-top:28px;"><a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:12px;color:#fff;font-weight:700;"><i class="fa-solid fa-microphone-lines"></i> Open the speech studio</a></p>
+</main>
 
-  <!-- OUR STORY -->
-  <div style="background:rgba(59,158,255,0.07);border:1px solid rgba(59,158,255,0.2);border-radius:18px;padding:28px;margin:32px 0;">
-    <h2 style="font-size:1.4rem;margin-bottom:14px;">Our Story</h2>
-    <p style="margin-bottom:12px;">VoicePro started with a simple frustration: creating audio content across international and regional languages—from American/European accents to Asian and Indian regional tongues—was needlessly expensive and complicated. Quality TTS tools required API accounts, billing setup, and technical knowledge. Free alternatives sounded robotic and mispronounced basic words across world languages.</p>
-    <p style="margin-bottom:12px;">We built VoicePro to solve this globally. Our goal was a tool that a teacher anywhere in the world, a YouTuber just starting out, or a developer building accessible content could open in a browser and immediately generate studio-grade audio — in English, Spanish, Hindi, Arabic, Japanese, or any of our 100+ supported languages — with zero barriers.</p>
-    <p style="margin-bottom:0;">We launched in late 2025 and have been improving the platform continuously based on feedback from creators, educators, and developers worldwide who use it every day.</p>
-  </div>
-
-  <!-- MEET THE CREATOR -->
-  <div style="background:rgba(124,95,230,0.07);border:1px solid rgba(124,95,230,0.2);border-radius:18px;padding:28px;margin:24px 0;">
-    <h2 style="font-size:1.4rem;margin-bottom:14px;"><i class="fa-solid fa-user-tie" style="color:var(--a2);margin-right:8px;"></i>Meet the Creator</h2>
-    <p style="margin-bottom:12px;"><strong>VoicePro TTS Studio</strong> is built and maintained by <strong>Rupesh Jadyar</strong>, an independent software developer based in <strong>Maharashtra, India</strong>. With a passion for making technology accessible to everyone, Rupesh started VoicePro to solve the problem of expensive and complicated text-to-speech tools.</p>
-    <p style="margin-bottom:12px;">As a solo developer, Rupesh personally handles all aspects of VoicePro — from backend engineering and neural voice integration to frontend design, SEO, and user support. Every feature in VoicePro has been crafted with attention to detail and a commitment to quality.</p>
-    <p style="margin-bottom:0;">VoicePro is supported through Google AdSense advertising, which allows the platform to remain completely free for all users worldwide. If you have questions, suggestions, or feedback, Rupesh personally responds to every message sent through the <a href="/contact" style="color:var(--a1);">Contact page</a>.</p>
-  </div>
-
-  <!-- STATS -->
-  <div class="stat-row">
-    <div class="stat-box">
-      <div style="font-size:1.8rem;margin-bottom:8px;">🌍</div>
-      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;background:linear-gradient(130deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">100+</div>
-      <div style="color:var(--muted);font-size:.8rem;margin-top:4px;">Global Languages &amp; Countries</div>
-    </div>
-    <div class="stat-box">
-      <div style="font-size:1.8rem;margin-bottom:8px;">🎙️</div>
-      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--a1);">100+</div>
-      <div style="color:var(--muted);font-size:.8rem;margin-top:4px;">Neural Voice Styles</div>
-    </div>
-    <div class="stat-box">
-      <div style="font-size:1.8rem;margin-bottom:8px;">✨</div>
-      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--ok);">100% Free</div>
-      <div style="color:var(--muted);font-size:.8rem;margin-top:4px;">No Login, Ever Required</div>
-    </div>
-  </div>
-
-  <!-- WHAT WE DO -->
-  <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:14px;">What VoicePro Does</h2>
-  <p>VoicePro converts typed or pasted text into natural-sounding MP3 or WAV audio files using AI neural voice technology. Users worldwide can choose from 100+ global languages and country accents, select from diverse voice characters, adjust speaking speed and pitch, and apply speaking styles such as Newscast, Documentary, Cheerful, or Poetry Reading.</p>
-  <p>Audio is generated in real time — typically within 2–5 seconds — and can be downloaded immediately as MP3 (compressed, universally compatible) or WAV (uncompressed, studio quality). No account is needed, no personal data is stored, and there are no usage limits beyond the per-request character limit.</p>
-
-  <!-- TECHNOLOGY -->
-  <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:14px;margin-top:32px;">Our Technology</h2>
-  <p>VoicePro uses high-end Neural TTS engines — the same neural voice infrastructure behind top cloud speech services. This gives the platform access to hundreds of neural voices trained on native speaker recordings across more than 100 languages across Europe, Americas, Asia, Middle East, Africa, and India.</p>
-  <p>Each request is processed in real time. Text is analysed for context, prosody, and intonation before audio is synthesised — this is what produces natural-sounding speech rather than robotic word-by-word reading. Audio is returned as base64-encoded MP3 or WAV and delivered directly to your browser. Your text is never stored on our servers or used for any purpose beyond generating the requested audio.</p>
-
-  <!-- TIMELINE -->
-  <h2 style="font-size:1.4rem;font-weight:700;margin:32px 0 16px;">How VoicePro Has Grown</h2>
-  <div class="timeline">
-    <div class="timeline-item">
-      <h3>August 2025 — First Version Launched</h3>
-      <p>Initial release with basic TTS functionality, core global languages, and MP3 download. Built to solve the problem of expensive and complicated voiceover tools.</p>
-    </div>
-    <div class="timeline-item">
-      <h3>October 2025 — Worldwide &amp; Regional Language Expansion</h3>
-      <p>Added dedicated neural voices across 100+ countries — including European dialects, Asian tongues, Middle Eastern languages, African regional voices, and all major Indian regional languages with native speaker-quality pronunciation.</p>
-    </div>
-    <div class="timeline-item">
-      <h3>December 2025 — Speaking Styles Added</h3>
-      <p>Introduced 16 speaking styles including Documentary, Newscast, Cheerful, Poetry Reading, and Sports Commentary based on user feedback from global content creators.</p>
-    </div>
-    <div class="timeline-item">
-      <h3>February 2026 — WAV Download and Per-Voice Presets</h3>
-      <p>Added WAV (uncompressed) export option and per-voice speed and pitch presets, making the tool more useful for professional audio production workflows worldwide.</p>
-    </div>
-    <div class="timeline-item">
-      <h3>2026 (Ongoing) — Continuous Improvement</h3>
-      <p>Regular updates based on global user feedback. Expanding our international language models, dialogue features, and advanced audio controls.</p>
-    </div>
-  </div>
-
-  <!-- VALUES -->
-  <h2 style="font-size:1.4rem;font-weight:700;margin:32px 0 16px;">Our Values</h2>
-  <div class="value-cards">
-    <div class="value-card">
-      <div style="font-size:1.6rem;margin-bottom:10px;">✨</div>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:6px;">No Barriers</h3>
-      <p style="font-size:.85rem;line-height:1.65;margin-bottom:0;">No paywalls, no sign-ups, no watermarks. Professional voice generation should be available to anyone in any country, regardless of budget or technical background.</p>
-    </div>
-    <div class="value-card">
-      <div style="font-size:1.6rem;margin-bottom:10px;">🔒</div>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:6px;">Privacy First</h3>
-      <p style="font-size:.85rem;line-height:1.65;margin-bottom:0;">Your text is never stored, analysed, or shared. Audio files are deleted immediately after delivery. We collect no personal data.</p>
-    </div>
-    <div class="value-card">
-      <div style="font-size:1.6rem;margin-bottom:10px;">🌏</div>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:6px;">Global Language Inclusion</h3>
-      <p style="font-size:.85rem;line-height:1.65;margin-bottom:0;">We prioritise global diversity across 100+ international languages and accents, ensuring native quality for creators worldwide.</p>
-    </div>
-    <div class="value-card">
-      <div style="font-size:1.6rem;margin-bottom:10px;">♿</div>
-      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:6px;">Accessibility</h3>
-      <p style="font-size:.85rem;line-height:1.65;margin-bottom:0;">We believe audio access to written content matters for visually impaired users, people with dyslexia, and non-native language readers worldwide.</p>
-    </div>
-  </div>
-
-  <!-- ✅ NEW: BLOG LINKS SECTION — Helps Google crawl blog articles -->
-  <div class="blog-links-section">
-    <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:6px;">Learn More — From Our Blog</h2>
-    <p style="margin-bottom:0;">In-depth guides on using VoicePro for every use case:</p>
-    <div class="blog-links-grid">
-      <a href="/blog/what-is-ai-text-to-speech" class="blog-link-card">
-        <span class="tag">Beginner Guide</span>
-        <h4>What is AI Text to Speech?</h4>
-        <p>Complete 2026 guide to neural TTS technology.</p>
-      </a>
-      <a href="/blog/hindi-text-to-speech-guide" class="blog-link-card">
-        <span class="tag">Hindi TTS</span>
-        <h4>Hindi Text to Speech Guide</h4>
-        <p>Neural voices, Devanagari script, and Hindi creator tips.</p>
-      </a>
-      <a href="/blog/marathi-text-to-speech-guide" class="blog-link-card">
-        <span class="tag">Marathi TTS</span>
-        <h4>Marathi Text to Speech Guide</h4>
-        <p>AarohiNeural, ManoharNeural and Marathi phonology.</p>
-      </a>
-      <a href="/blog/ai-voiceover-youtube" class="blog-link-card">
-        <span class="tag">YouTube</span>
-        <h4>AI Voiceovers for YouTube</h4>
-        <p>Complete workflow for faceless YouTube channels.</p>
-      </a>
-      <a href="/blog/convert-text-to-mp3-free" class="blog-link-card">
-        <span class="tag">Tutorial</span>
-        <h4>Convert Text to MP3 Free</h4>
-        <p>Step-by-step guide — 60 seconds, no account.</p>
-      </a>
-      <a href="/blog/tts-for-podcasters" class="blog-link-card">
-        <span class="tag">Podcasting</span>
-        <h4>TTS for Podcasters</h4>
-        <p>Intros, ad reads and full episode narration guide.</p>
-      </a>
-      <a href="/blog/elearning-audio-workflow" class="blog-link-card">
-        <span class="tag">E-Learning</span>
-        <h4>E-Learning Audio Workflow</h4>
-        <p>Multilingual course audio from script to LMS upload.</p>
-      </a>
-      <a href="/blog/tts-for-accessibility" class="blog-link-card">
-        <span class="tag">Accessibility</span>
-        <h4>TTS for Accessibility</h4>
-        <p>Build accessible content for visually impaired users.</p>
-      </a>
-    </div>
-  </div>
-
-  <!-- FAQ -->
-  <h2 style="font-size:1.4rem;font-weight:700;margin:36px 0 8px;">Frequently Asked Questions</h2>
-  <div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq('f1',this)">Is VoicePro really free? <i class="fa-solid fa-chevron-down" style="font-size:.7rem;flex-shrink:0;"></i></div>
-      <div id="f1" class="faq-a">Yes, completely free. There are no premium plans, no subscription tiers, and no hidden charges. The tool will always be free to use. We do not upsell, require credit cards, or put generated audio behind a paywall.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq('f2',this)">How is VoicePro free if it uses paid APIs? <i class="fa-solid fa-chevron-down" style="font-size:.7rem;flex-shrink:0;"></i></div>
-      <div id="f2" class="faq-a">VoicePro uses the Microsoft Edge Neural TTS API, which provides a generous free usage tier. We optimise our implementation to stay within these free limits while delivering a reliable service to our users.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq('f3',this)">Is my text stored or used for training? <i class="fa-solid fa-chevron-down" style="font-size:.7rem;flex-shrink:0;"></i></div>
-      <div id="f3" class="faq-a">No. Text submitted to VoicePro is sent directly to the TTS engine for audio synthesis and is not stored on our servers. We do not log, analyse, or use your text content for any purpose.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq('f4',this)">Can I use generated audio commercially? <i class="fa-solid fa-chevron-down" style="font-size:.7rem;flex-shrink:0;"></i></div>
-      <div id="f4" class="faq-a">Yes. Audio generated using VoicePro is yours to use for personal or commercial purposes — YouTube videos, podcasts, e-learning courses, business presentations, and more. VoicePro claims no ownership over generated content.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq('f5',this)">How can I contact you or report a problem? <i class="fa-solid fa-chevron-down" style="font-size:.7rem;flex-shrink:0;"></i></div>
-      <div id="f5" class="faq-a">Use our <a href="/contact" style="color:var(--a1);">Contact page</a> to report bugs, suggest improvements, or ask questions. We read every message and aim to respond within 48 hours on working days.</div>
-    </div>
-  </div>
-
-  <!-- CTA -->
-  <div style="background:rgba(61,214,140,0.07);border:1px solid rgba(61,214,140,0.2);border-radius:16px;padding:24px;margin-top:40px;text-align:center;">
-    <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:10px;">Ready to try VoicePro?</h3>
-    <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px;">Generate your first AI voiceover in under 60 seconds — completely free.</p>
-    <a href="/" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;">🎙️ Open Voice Studio</a>
-  </div>
-</div>
 
 <footer class="site-footer">
   <div class="footer-inner">
     <p style="color:var(--muted);font-size:.82rem;margin-bottom:0;">&copy; 2026 VoicePro TTS Studio. All rights reserved.</p>
     <div class="footer-links">
-      <a href="/">Home</a><a href="/about">About</a><a href="/blog">Blog</a>
-      <a href="/tts/">Languages</a><a href="/contact">Contact</a>
+      <a href="/">Home</a><a href="/about">About</a><a href="/#studio-guide">How to use</a>
+      <a href="/#app">Languages</a><a href="/contact">Contact</a>
       <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
       <a href="/disclaimer">Disclaimer</a><a href="/cookies">Cookies</a>
     </div>
@@ -525,11 +366,35 @@ document.addEventListener('click', (e) => {
 });
 
 function toggleMobileMenu() {
-  const menu = document.getElementById('mobile-menu');
-  if (menu) {
-    menu.classList.toggle('active');
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu) return;
+    const isOpen = menu.classList.toggle('active');
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
   }
-}
+
+  function closeMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (menu) menu.classList.remove('active');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.querySelector('.nav-mobile-btn');
+    if (!menu || !trigger) return;
+    if (menu.contains(event.target) && event.target.closest('a, button')) {
+      closeMobileMenu();
+    } else if (!menu.contains(event.target) && !trigger.contains(event.target)) {
+      closeMobileMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileMenu();
+  });
+
 </script>
 
 
@@ -555,21 +420,6 @@ function updateThemeIcons() {
 document.addEventListener('DOMContentLoaded', () => {
   updateThemeIcons();
 });
-</script>
-<!-- Cookie Consent Banner -->
-<div id="cookie-consent" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:10000;background:rgba(7,11,18,0.97);backdrop-filter:blur(12px);border-top:1px solid rgba(59,158,255,0.15);padding:18px 24px;">
-  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-    <p style="color:#dde4f0;font-size:.85rem;line-height:1.6;margin:0;flex:1;min-width:280px;font-family:'DM Sans',sans-serif;">🍪 We use cookies for analytics and personalized advertising (Google AdSense). By continuing to use this site, you consent to our use of cookies. <a href="/privacy" style="color:#3b9eff;text-decoration:underline;">Learn more</a></p>
-    <div style="display:flex;gap:10px;flex-shrink:0;">
-      <button onclick="acceptCookies()" style="padding:9px 22px;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;">Accept All</button>
-      <button onclick="rejectCookies()" style="padding:9px 22px;background:transparent;color:#b8c4d8;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Syne',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;">Reject Non-Essential</button>
-    </div>
-  </div>
-</div>
-<script>
-function acceptCookies(){localStorage.setItem('cookie_consent','accepted');document.getElementById('cookie-consent').style.display='none';}
-function rejectCookies(){localStorage.setItem('cookie_consent','rejected');document.getElementById('cookie-consent').style.display='none';}
-(function(){if(!localStorage.getItem('cookie_consent')){document.getElementById('cookie-consent').style.display='block';}})();
 </script>
 </body>
 

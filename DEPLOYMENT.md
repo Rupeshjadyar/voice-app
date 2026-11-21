@@ -1,0 +1,39 @@
+# Production deployment
+
+This Flask project is configured for Vercel's current zero-configuration Python runtime. The Flask entry point is `app.py`; public assets are mirrored under `public/` so Vercel can serve them from its CDN. Python is pinned to 3.14 to match the verified local runtime.
+
+## Required environment variables
+
+Set these in the Vercel project before deploying:
+
+- `KV_REST_API_URL` and `KV_REST_API_TOKEN`: persistent generation and opt-in visitor counters for the private dashboard.
+- `ADMIN_DASHBOARD_TOKEN`: a strong random secret for HTTP Basic Auth. The dashboard username is `admin`.
+- `ANALYTICS_UTC_OFFSET_MINUTES`: dashboard day boundary offset; defaults to India Standard Time (`330`).
+- `TTS_RATE_LIMIT_PER_MINUTE`: per-client limit for speech generation, previews, and voice-sample endpoints; defaults to `20`.
+
+Optional variables configure the experimental voice sample provider: `CUSTOM_HF_API_URL`, `HF_TOKEN`, or `HUGGINGFACE_TOKEN`. Speech generation uses the configured external TTS providers and requires outbound network access. If a provider is unavailable, the app returns a retryable error or uses its configured fallback.
+
+Never commit `.env`, `.env.local`, or production tokens. Use `.env.example` as a list of variable names. If a Redis token was ever pushed to a shared remote, rotate it in Upstash and update the Vercel environment variables.
+
+## Local run
+
+```powershell
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env.local
+# Add your local values to .env.local, then:
+python app.py
+```
+
+Open `http://127.0.0.1:5000`. The dashboard is at `/admin/dashboard`; authenticate with username `admin` and the local `ADMIN_DASHBOARD_TOKEN`.
+
+## Vercel release
+
+Import the repository in Vercel or link it with the Vercel CLI. First create a Preview deployment and check `/`, `/languages`, `/blog`, a `/blog/...` article, a `/tts/...` page, `/static/analytics.js`, `/manifest.json`, `/service-worker.js`, `/robots.txt`, `/sitemap.xml`, `/healthz`, and the authenticated dashboard. Confirm the old blog article URLs now return their own guide pages and the sitemap includes them. Then promote the reviewed deployment to Production. TTS generation must be checked on the deployed Preview because it depends on the host's outbound network and provider response.
+
+The app enforces request and generated-audio response caps for Vercel's 4.5 MB function payload limit. Large WAV output returns a clear size error; MP3 is the recommended format. Visitor analytics count only browsers that opt in. Without Redis, counts are process-local and reset when the function instance is replaced.
+
+## Search and AdSense
+
+All 104 locale pages remain available at `/tts/<slug>`, are listed in `/languages` and the XML sitemap, and provide an embedded TTS tool. Their main copy is currently English, so the pages use `lang="en"` and do not claim to be translated `hreflang` versions. Add reviewed native-language copy before labeling any page as a localized translation.
+
+Code changes cannot guarantee AdSense approval. Confirm the publisher ID in `ads.txt` matches the AdSense account, deploy useful content and functioning navigation, then use the reason shown in the AdSense account to address any remaining site review issue.

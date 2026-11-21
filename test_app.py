@@ -1,0 +1,250 @@
+import unittest
+import xml.etree.ElementTree as ET
+import base64
+import json
+import os
+import re
+import uuid
+from unittest.mock import patch
+
+import app as app_module
+from app import app, _PSEO_MANIFEST
+
+
+class VoiceProRoutesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        app.testing = True
+        cls.original_redis = app_module.redis
+        app_module.redis = None
+        cls.client = app.test_client()
+
+    @classmethod
+    def tearDownClass(cls):
+        app_module.redis = cls.original_redis
+
+    def test_primary_pages_render(self):
+        for path in ('/', '/audio-editor', '/voice-cloning', '/about', '/contact',
+                     '/privacy', '/terms', '/disclaimer', '/cookies'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'<html', response.data.lower())
+
+    def test_mobile_and_voice_navigation_targets_exist(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="mobile-menu"', response.data)
+        self.assertIn(b'aria-controls="mobile-menu"', response.data)
+        self.assertIn(b'id="studio-guide"', response.data)
+        self.assertIn(b'id="app"', response.data)
+        self.assertIn(b'href="/languages"', response.data)
+        self.assertIn(b'Voice Library', response.data)
+
+    def test_homepage_keeps_visitor_counts_in_private_dashboard(self):
+        home = self.client.get('/')
+        self.assertEqual(home.status_code, 200)
+        self.assertNotIn(b'home-total-users', home.data)
+        self.assertNotIn(b'home-today-users', home.data)
+        self.assertIn(b"fetch('/stats'", home.data)
+
+        stats = self.client.get('/stats')
+        self.assertEqual(stats.status_code, 200)
+        self.assertEqual(stats.headers['Cache-Control'], 'no-store')
+        self.assertEqual(set(stats.json), {'total', 'today'})
+
+    def test_experimental_voice_page_is_noindex(self):
+        response = self.client.get('/voice-cloning')
+        self.assertIn('noindex', response.headers.get('X-Robots-Tag', '').lower())
+        self.assertIn(b'<meta name="robots" content="noindex, follow">', response.data)
+        self.assertNotIn(b'data-ad-slot="auto"', response.data)
+
+    def test_legacy_blog_urls_redirect_to_real_guide(self):
+        for path in ('/blog', '/blog/what-is-ai-text-to-speech'):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 301)
+            self.assertEqual(response.headers['Location'], '/#studio-guide')
+
+    def test_language_pages_render_and_open_selected_studio_locale(self):
+        self.assertTrue(_PSEO_MANIFEST)
+        directory = self.client.get('/languages')
+        self.assertEqual(directory.status_code, 200)
+        self.assertEqual(directory.data.count(b'class="lang-card"'), len(_PSEO_MANIFEST))
+        seo_titles = set()
+        meta_descriptions = set()
+        for entry in _PSEO_MANIFEST:
+            with self.subTest(slug=entry['slug']):
+                response = self.client.get(f"/tts/{entry['slug']}")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'<html lang="en">', response.data)
+                self.assertIn(f"canonical\" href=\"https://www.texttoaudiomp3.site{entry['url']}\"".encode(), response.data)
+                self.assertIn(f"/?language={entry['code']}#app".encode(), response.data)
+                self.assertIn(b'id="locale-tts-form"', response.data)
+                self.assertIn(b'name="twitter:description"', response.data)
+                self.assertIn(b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', response.data)
+                self.assertNotIn(b'hreflang=', response.data)
+                self.assertNotIn(b'aggregateRating', response.data)
+                self.assertNotIn(b'royalty-free', response.data)
+                title_match = re.search(rb'<title>(.*?)</title>', response.data, re.S)
+                description_match = re.search(rb'<meta name="description" content="([^"]*)"', response.data)
+                self.assertIsNotNone(title_match)
+                self.assertIsNotNone(description_match)
+                seo_titles.add(title_match.group(1).strip())
+                meta_descriptions.add(description_match.group(1).strip())
+                self.assertEqual(response.data.count(b'rel="canonical"'), 1)
+                self.assertEqual(len(re.findall(rb'<h1\b', response.data)), 1)
+                schema_scripts = re.findall(rb'<script type="application/ld\+json">(.*?)</script>', response.data, re.S)
+                self.assertGreaterEqual(len(schema_scripts), 2)
+                application_schema = json.loads(schema_scripts[0].decode('utf-8'))
+                self.assertEqual(application_schema['@type'], 'SoftwareApplication')
+                self.assertEqual(application_schema['offers']['price'], '0')
+        self.assertEqual(len(seo_titles), len(_PSEO_MANIFEST))
+        self.assertEqual(len(meta_descriptions), len(_PSEO_MANIFEST))
+        legacy_index = self.client.get('/tts/', follow_redirects=False)
+        self.assertEqual(legacy_index.status_code, 301)
+        self.assertEqual(legacy_index.headers['Location'], '/languages')
+
+    def test_contact_form_does_not_claim_to_send_without_email(self):
+        response = self.client.get('/contact')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'mailto:rupeshjadyar21@gmail.com', response.data)
+        self.assertIn(b'press Send there', response.data)
+        self.assertNotIn(b'Your message has been sent', response.data)
+
+    def test_sitemap_has_only_canonical_indexable_pages(self):
+        response = self.client.get('/sitemap.xml')
+        self.assertEqual(response.status_code, 200)
+        root = ET.fromstring(response.data)
+        locs = [item.text for item in root.findall('.//{*}loc')]
+        self.assertIn('https://www.texttoaudiomp3.site/', locs)
+        self.assertIn('https://www.texttoaudiomp3.site/languages', locs)
+        self.assertEqual(sum('/tts/' in loc for loc in locs), 104)
+        self.assertFalse(any('/blog' in loc or '/voice-cloning' in loc for loc in locs))
+
+    def test_xml_sitemap_is_not_a_visible_footer_link(self):
+        for path in ('/languages', '/tts/hindi-text-to-speech-india'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn(b'href="/sitemap.xml"', response.data)
+        self.assertEqual(self.client.get('/sitemap.xml').status_code, 200)
+
+    def test_visitor_statistics_require_opt_in_and_deduplicate_daily(self):
+        original_redis = app_module.redis
+        app_module.redis = None
+        visitor_id = str(uuid.uuid4())
+        today = app_module.analytics_now().strftime('%Y-%m-%d')
+        before = app_module._LOCAL_ANALYTICS['visitors'].get(today, 0)
+        before_total_users = len(app_module._LOCAL_ANALYTICS['unique_visitors'])
+        try:
+            denied = self.client.post('/analytics/visit', json={'visitor_id': visitor_id})
+            self.assertEqual(denied.status_code, 403)
+            accepted = self.client.post('/analytics/visit', json={'visitor_id': visitor_id, 'consent': 'accepted'})
+            self.assertEqual(accepted.status_code, 204)
+            self.assertEqual(accepted.headers['Cache-Control'], 'no-store')
+            repeated = self.client.post('/analytics/visit', json={'visitor_id': visitor_id, 'consent': 'accepted'})
+            self.assertEqual(repeated.status_code, 204)
+            self.assertEqual(app_module._LOCAL_ANALYTICS['visitors'].get(today, 0), before + 1)
+            self.assertEqual(len(app_module._LOCAL_ANALYTICS['unique_visitors']), before_total_users + 1)
+            metrics = app_module._admin_dashboard_metrics()
+            self.assertEqual(metrics['today_visitors'], before + 1)
+            self.assertEqual(metrics['total_users'], before_total_users + 1)
+        finally:
+            app_module.redis = original_redis
+
+    def test_admin_dashboard_requires_configured_basic_auth(self):
+        with patch.dict(os.environ, {'ADMIN_DASHBOARD_TOKEN': 'test-dashboard-token'}):
+            unauthorized = self.client.get('/admin/dashboard')
+            self.assertEqual(unauthorized.status_code, 401)
+            self.assertIn('Basic', unauthorized.headers.get('WWW-Authenticate', ''))
+            token = base64.b64encode(b'admin:test-dashboard-token').decode('ascii')
+            authorized = self.client.get('/admin/dashboard', headers={'Authorization': f'Basic {token}'})
+            self.assertEqual(authorized.status_code, 200)
+            self.assertIn('noindex', authorized.headers.get('X-Robots-Tag', ''))
+            self.assertIn(b'Usage dashboard', authorized.data)
+            self.assertIn(b'Approx. all-time users*', authorized.data)
+            self.assertIn(b'Users today*', authorized.data)
+            alias = self.client.get('/admin_dashboard', headers={'Authorization': f'Basic {token}'})
+            self.assertEqual(alias.status_code, 200)
+            stats = self.client.get('/admin/dashboard/stats')
+            self.assertEqual(stats.status_code, 401)
+            private_stats = self.client.get('/admin/dashboard/stats', headers={'Authorization': f'Basic {token}'})
+            self.assertEqual(private_stats.status_code, 200)
+            self.assertEqual(private_stats.headers['Cache-Control'], 'no-store')
+            self.assertIn('total_users', private_stats.json)
+            self.assertIn('today_visitors', private_stats.json)
+
+    def test_ads_and_robots_files(self):
+        ads = self.client.get('/ads.txt')
+        self.assertEqual(ads.status_code, 200)
+        self.assertIn(b'google.com, pub-9707682105347147, DIRECT, f08c47fec0942fa0', ads.data)
+        robots = self.client.get('/robots.txt')
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn(b'sitemap.xml', robots.data)
+
+    def test_health_and_public_static_assets(self):
+        health = self.client.get('/healthz')
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json, {'status': 'ok'})
+        self.assertEqual(health.headers['Cache-Control'], 'no-store')
+        for path in ('/static/analytics.js', '/manifest.json', '/service-worker.js', '/favicon.png', '/og-image.png'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                response.close()
+        self.assertEqual(self.client.get('/test-redis').status_code, 404)
+
+    def test_tts_request_validation_rejects_invalid_options(self):
+        cases = (
+            {'language': 'not-a-locale'},
+            {'voice_type': 'unknown-profile'},
+            {'rate': 'nan'},
+            {'pitch': '11'},
+            {'volume': '101'},
+            {'style': 'unsupported-style'},
+            {'format': 'ogg'},
+        )
+        for override in cases:
+            payload = {
+                'text': 'Hello world', 'language': 'en-US', 'voice_type': 'female-1',
+                'rate': '1', 'pitch': '0', 'volume': '100', 'style': 'general', 'format': 'mp3',
+            }
+            payload.update(override)
+            with self.subTest(override=override):
+                response = self.client.post('/generate', data=payload)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn('error', response.json)
+
+    def test_generation_rejects_cross_origin_browser_posts(self):
+        response = self.client.post(
+            '/generate', data={'text': 'Hello'},
+            headers={'Origin': 'https://untrusted.example', 'Sec-Fetch-Site': 'cross-site'},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('Cross-site', response.json['error'])
+
+    def test_provider_endpoints_are_rate_limited(self):
+        previous_limit = app_module.TTS_RATE_LIMIT_PER_MINUTE
+        previous_buckets = dict(app_module._LOCAL_RATE_BUCKETS)
+        app_module.TTS_RATE_LIMIT_PER_MINUTE = 1
+        app_module._LOCAL_RATE_BUCKETS.clear()
+        try:
+            invalid_payload = {'language': 'not-a-locale', 'voice_type': 'female-1'}
+            first = self.client.post('/preview-voice', json=invalid_payload)
+            second = self.client.post('/preview-voice', json=invalid_payload)
+            self.assertEqual(first.status_code, 400)
+            self.assertEqual(second.status_code, 429)
+            self.assertIn('Retry-After', second.headers)
+        finally:
+            app_module.TTS_RATE_LIMIT_PER_MINUTE = previous_limit
+            app_module._LOCAL_RATE_BUCKETS.clear()
+            app_module._LOCAL_RATE_BUCKETS.update(previous_buckets)
+
+    def test_voice_sample_validation_stops_before_provider_calls(self):
+        response = self.client.post('/api/clone-voice', data={'text': ''})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json['success'])
+
+
+if __name__ == '__main__':
+    unittest.main()
