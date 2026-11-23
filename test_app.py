@@ -5,7 +5,8 @@ import json
 import os
 import re
 import uuid
-from unittest.mock import patch
+from datetime import datetime, timedelta
+from unittest.mock import Mock, patch
 
 import app as app_module
 from app import app, _PSEO_MANIFEST
@@ -162,6 +163,8 @@ class VoiceProRoutesTest(unittest.TestCase):
             self.assertEqual(authorized.status_code, 200)
             self.assertIn('noindex', authorized.headers.get('X-Robots-Tag', ''))
             self.assertIn(b'Usage dashboard', authorized.data)
+            self.assertLess(authorized.data.index(b'Total Generation'), authorized.data.index(b'Today Generation'))
+            self.assertLess(authorized.data.index(b'Today Generation'), authorized.data.index(b'Generations, last 7 days'))
             self.assertIn(b'Approx. all-time users*', authorized.data)
             self.assertIn(b'Users today*', authorized.data)
             alias = self.client.get('/admin_dashboard', headers={'Authorization': f'Basic {token}'})
@@ -173,6 +176,33 @@ class VoiceProRoutesTest(unittest.TestCase):
             self.assertEqual(private_stats.headers['Cache-Control'], 'no-store')
             self.assertIn('total_users', private_stats.json)
             self.assertIn('today_visitors', private_stats.json)
+            self.assertEqual(len(private_stats.json['days']), 7)
+
+    def test_admin_dashboard_reads_generation_and_visitor_counters_from_redis(self):
+        now = datetime(2026, 11, 23, 12, tzinfo=app_module.ANALYTICS_TZ)
+        dates = [(now.date() - timedelta(days=offset)).isoformat() for offset in range(6, -1, -1)]
+        redis = Mock()
+        pipeline = redis.pipeline.return_value
+        pipeline.exec.return_value = (
+            ['34667', None, None, None, 2, None, 3, 5, None, None, None, 1, None, 2, 4],
+            '12',
+        )
+        with patch.object(app_module, 'redis', redis), patch.object(app_module, 'analytics_now', return_value=now):
+            metrics = app_module._admin_dashboard_metrics()
+        pipeline.mget.assert_called_once_with(
+            'total_translations',
+            *(f'count_{day}' for day in dates),
+            *(f'visitors_{day}' for day in dates),
+        )
+        pipeline.pfcount.assert_called_once_with('unique_visitors_hll')
+        self.assertEqual(metrics['total_generations'], 34667)
+        self.assertEqual(metrics['today_generations'], 5)
+        self.assertEqual(metrics['week_generations'], 10)
+        self.assertEqual(metrics['total_users'], 12)
+        self.assertEqual(metrics['today_visitors'], 4)
+        self.assertEqual(metrics['week_visitors'], 7)
+        self.assertEqual(metrics['chart_max'], 5)
+        self.assertEqual([day['date'] for day in metrics['days']], dates)
 
     def test_ads_and_robots_files(self):
         ads = self.client.get('/ads.txt')

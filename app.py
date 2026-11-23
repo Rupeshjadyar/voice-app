@@ -1534,37 +1534,38 @@ def _admin_dashboard_metrics():
     """Read persisted Redis counters where available; otherwise show this process only."""
     today = analytics_now().date()
     days = [(today - timedelta(days=offset)).strftime('%Y-%m-%d') for offset in range(6, -1, -1)]
-    source = "In-memory counters (reset when the app restarts)"
-    total_generations = 0
-    total_users = 0
-    generations = []
-    visitors = []
+    source = None
 
     if redis:
         try:
-            total_generations = int(redis.get("total_translations") or 0)
-            total_users = int(redis.pfcount("unique_visitors_hll") or 0)
-            generations = [int(redis.get(f"count_{day}") or 0) for day in days]
-            visitors = [int(redis.get(f"visitors_{day}") or 0) for day in days]
+            generation_keys = [f"count_{day}" for day in days]
+            visitor_keys = [f"visitors_{day}" for day in days]
+            pipeline = redis.pipeline()
+            pipeline.mget("total_translations", *generation_keys, *visitor_keys)
+            pipeline.pfcount("unique_visitors_hll")
+            counts, unique_visitors = pipeline.exec()
+            total_generations, *daily_counts = [int(count or 0) for count in counts]
+            total_users = int(unique_visitors or 0)
+            generations = daily_counts[:len(days)]
+            visitors = daily_counts[len(days):]
             source = "Redis (persistent counters)"
         except Exception as exc:
             logging.warning("Dashboard Redis read unavailable (%s)", type(exc).__name__)
 
-    if len(generations) != len(days):
+    if source is None:
+        source = "In-memory counters (reset when the app restarts)"
         with _STATS_LOCK:
             total_generations = _STATS_CACHE.get("total", 0)
             total_users = len(_LOCAL_ANALYTICS["unique_visitors"])
             generations = [_LOCAL_ANALYTICS["generations"].get(day, 0) for day in days]
             visitors = [_LOCAL_ANALYTICS["visitors"].get(day, 0) for day in days]
 
-    today_generations = generations[-1] if generations else 0
-    today_visitors = visitors[-1] if visitors else 0
     return {
         "total_generations": total_generations,
         "total_users": total_users,
-        "today_generations": today_generations,
+        "today_generations": generations[-1],
         "week_generations": sum(generations),
-        "today_visitors": today_visitors,
+        "today_visitors": visitors[-1],
         "week_visitors": sum(visitors),
         "days": [
             {"date": day, "label": datetime.strptime(day, '%Y-%m-%d').strftime('%b %d'),
@@ -1612,14 +1613,7 @@ def admin_dashboard_stats():
     auth_failure = _admin_auth_failure_response()
     if auth_failure is not None:
         return auth_failure
-    metrics = _admin_dashboard_metrics()
-    response = jsonify({
-        key: metrics[key]
-        for key in (
-            'total_generations', 'today_generations', 'week_generations',
-            'total_users', 'today_visitors', 'week_visitors',
-        )
-    })
+    response = jsonify(_admin_dashboard_metrics())
     response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Vary'] = 'Authorization'
