@@ -852,6 +852,15 @@
         margin-top: 22px;
       }
 
+      .quick-voice-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+      }
+      @media (max-width: 480px) {
+        .quick-voice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
       .vpc {
         background: rgba(255, 255, 255, 0.018);
         border: 1px solid transparent;
@@ -1028,7 +1037,7 @@
 
       .feature-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
         gap: 18px;
         margin-top: 30px;
       }
@@ -1132,7 +1141,7 @@
 
       .steps-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
         gap: 16px;
         margin-top: 28px;
         counter-reset: steps;
@@ -1384,6 +1393,23 @@
         }
       }
 
+      .studio-settings {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .studio-settings summary { cursor: pointer; color: var(--txt); font-weight: 700; }
+      .studio-settings[open] summary { margin-bottom: 14px; }
+      .studio-format { margin: 0 0 14px; }
+      .studio-voice-preview { margin-top: 7px; }
+      .studio-error { margin: 9px 0 0; color: var(--txt); font-size: .85rem; }
+      .studio-result-header { flex-wrap: wrap; gap: 8px; }
+      .audio-editor-section, .custom-voice-section { width: 100%; min-width: 0; }
+      @media (max-width: 560px) {
+        .audio-editor-section > .glass, .custom-voice-section > .glass { padding: 18px !important; }
+        #tab-btn-single, #tab-btn-multi { min-width: 0; white-space: normal !important; }
+      }
       .controls-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -1460,7 +1486,8 @@
 }
     </script>
   <script src="/static/analytics.js" defer></script>
-</head>
+  {% include "partials/audio_download.html" %}
+  </head>
 
   <body>
 
@@ -1504,7 +1531,7 @@
                 <input id="tts-text-file" type="file" accept=".txt,.md,text/plain,text/markdown" onchange="importTtsTextFile(event)" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">
                 <span id="tts-import-status" role="status" style="font-size:.72rem;color:var(--muted);">File is read in your browser; generation sends text to the speech provider.</span>
               </div>
-              <textarea id="txt" rows="5" maxlength="15000" placeholder="Type, paste, or import text… (up to 15,000 characters)" oninput="onTxt(this)"></textarea>
+              <textarea id="txt" aria-label="Script text" rows="5" maxlength="15000" placeholder="Type, paste, or import text… (up to 15,000 characters)" oninput="onTxt(this)"></textarea>
               <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:.76rem;color:var(--muted);"><span><i class="fa-regular fa-keyboard" style="margin-right:3px;"></i><span id="cc">0</span> / 15,000 characters</span><span><i class="fa-regular fa-clock" style="margin-right:3px;"></i>~<span id="te">0</span> sec</span></div>
               <p id="long-script-hint" hidden role="status" style="margin:8px 0 0;color:var(--a2);font-size:.78rem;">Long script: it will be split into up to three parts of 5,000 characters each. Each part will have its own player and download.</p>
             </div>
@@ -1516,8 +1543,14 @@
               <div style="min-width:0;">
                 <span class="slbl"><i class="fa-solid fa-robot" style="margin-right:5px;color:var(--a2);"></i>Voice Character</span>
                 <div id="dd-voice"></div>
+                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice)">Preview selected voice</button>
               </div>
             </div>
+            <div class="studio-format">
+                <label class="slbl" for="sel-fmt"><i class="fa-solid fa-file-audio" style="color:#fb923c;margin-right:5px;"></i>Format</label>
+                <select id="sel-fmt"><option value="mp3">MP3 (Recommended)</option><option value="wav">WAV (Studio)</option></select>
+              </div>
+            <details class="studio-settings"><summary>Advanced voice settings</summary>
             <div class="controls-grid">
               <div class="ctrl">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;"><span style="font-size:.78rem;font-weight:600;color:var(--muted);"><i class="fa-solid fa-gauge-high" style="color:var(--ok);margin-right:4px;"></i>Speed</span><span id="badge-rate" class="mono" style="font-size:.76rem;background:rgba(61,214,140,0.1);color:var(--ok);padding:2px 8px;border-radius:20px;">1.0x</span></div>
@@ -1549,10 +1582,6 @@
                   <option value="sports-commentary">⚽ Sports</option><option value="documentary-narration">🎥 Documentary</option>
                 </select>
               </div>
-              <div>
-                <span class="slbl"><i class="fa-solid fa-file-audio" style="color:#fb923c;margin-right:5px;"></i>Format</span>
-                <select id="sel-fmt"><option value="mp3">MP3 (Recommended)</option><option value="wav">WAV (Studio)</option></select>
-              </div>
             </div>
 
             <!-- Natural Mode Toggle -->
@@ -1570,15 +1599,17 @@
                 <span id="natural-toggle-knob" style="position:absolute;content:'';height:20px;width:20px;left:3px;bottom:3px;background:#fff;transition:.3s;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></span>
               </label>
             </div>
+          </details>
           </div>
 
-          <button id="gen-btn" class="btn-primary" onclick="doGenerate()"><span id="gen-lbl"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice</span></button>
+          <button id="gen-btn" class="btn-primary" onclick="doGenerate()"><span id="gen-lbl"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio</span></button>
+          <p id="generation-error" class="studio-error" role="alert" hidden></p>
 
           <div id="result-area" class="hidden">
             <!-- Custom Player UI -->
             <div style="background:rgba(255,255,255,0.015);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:18px;margin-top:22px;">
               <!-- Top row -->
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div class="studio-result-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
                 <div style="display:flex;align-items:center;gap:10px;">
                   <i class="fa-solid fa-square-check" style="color:var(--ok);font-size:1.25rem;"></i>
                   <div>
@@ -1590,7 +1621,7 @@
               </div>
               <!-- Waveform Player control bar -->
               <div style="display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:12px;padding:10px 14px;border:1px solid var(--border);">
-                <button id="play-pause-btn" onclick="togglePlayPause()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 0 10px rgba(59,158,255,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'">
+                <button id="play-pause-btn" type="button" aria-label="Play audio" onclick="togglePlayPause()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 0 10px rgba(59,158,255,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'">
                   <i class="fa-solid fa-play" id="play-pause-icon"></i>
                 </button>
                 <span id="player-time-current" style="font-size:.72rem;font-family:'Space Mono',monospace;color:var(--txt2);min-width:32px;">0:00</span>
@@ -1601,7 +1632,7 @@
                 <span id="player-time-duration" style="font-size:.72rem;font-family:'Space Mono',monospace;color:var(--txt2);min-width:32px;text-align:right;">0:00</span>
               </div>
             </div>
-            <audio id="player" style="display:none;"></audio>
+            <audio id="player" preload="metadata" style="display:none;"></audio>
             <div class="dl-tabs">
               <div class="dl-tab active" onclick="setDlTab('mp3',this)"><i class="fa-solid fa-file-audio" style="margin-right:5px;"></i>MP3</div>
               <div class="dl-tab" onclick="setDlTab('wav',this)"><i class="fa-solid fa-wave-square" style="margin-right:5px;"></i>WAV</div>
@@ -1630,7 +1661,7 @@
     <section id="studio-guide" aria-labelledby="studio-guide-title" style="max-width:900px;margin:38px auto;padding:28px 22px;line-height:1.75;color:var(--txt2);">
       <h2 id="studio-guide-title" style="font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 10px;">How to use the speech studio</h2>
       <p>VoicePro converts a written script into downloadable audio. Each speech request accepts up to 5,000 characters; longer scripts can be split into up to three playable, downloadable parts. The exact voice models and speaking styles depend on the selected locale and speech provider.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:22px 0;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 230px),1fr));gap:18px;margin:22px 0;">
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">1. Prepare your script</h3><p>Paste text in the language you plan to speak. Keep paragraphs short, add punctuation where a pause belongs, and listen carefully to names, abbreviations, dates, and numbers. The speech service receives the text you submit.</p></article>
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">2. Choose a locale and voice</h3><p>Select the closest available language and region, then preview a voice before producing a longer script. Some locales expose fewer voices or speaking styles than others; the current picker shows the available options.</p></article>
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">3. Adjust speech controls</h3><p>Change rate, pitch, or volume in small steps and preview again. Speaking-style effects are provider and voice dependent. If a selected effect is unavailable, the result uses a neutral style and the studio tells you.</p></article>
@@ -1653,7 +1684,7 @@
         <p style="color:var(--txt2);font-size:0.95rem;max-width:680px;margin:0 auto;line-height:1.7;">Free specialized companion tools for YouTube creators, podcasters, audiobook narrators, and audio engineers.</p>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-bottom:40px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:20px;margin-bottom:40px;">
 
         <!-- Utility 1: Live Speech Reading Time & Word Counter -->
         <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;">
@@ -1797,7 +1828,7 @@
 
           <!-- Transport Control Bar -->
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
               <!-- Play / Pause -->
               <button id="ve-play-btn" onclick="veTogglePlay()" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 16px rgba(59,158,255,0.3);transition:all 0.18s;">
                 <i class="fa-solid fa-play" id="ve-play-icon"></i>
@@ -1833,7 +1864,7 @@
         </div>
 
         <!-- ═══════════ DSP STUDIO AUDIO CONTROLS (TABS/GRID) ═══════════ -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-bottom:24px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 290px),1fr));gap:18px;margin-bottom:24px;">
 
           <!-- PANEL 1: TRIM RANGE & FADE -->
           <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;">
@@ -2057,7 +2088,7 @@
         </div>
 
         <!-- TWO COLUMN WORKFLOW: 1. Record a reference -> 2. Preview generated speech -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-bottom:24px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:24px;margin-bottom:24px;">
 
           <!-- LEFT CARD: VOICE SAMPLE RECORDING & STORAGE -->
           <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;display:flex;flex-direction:column;">
@@ -2559,16 +2590,20 @@
           if (d.success) {
             _previewAudio = new Audio(d.audio_data);
             if (icon) icon.className = 'fa-solid fa-volume-high';
-            _previewAudio.onended = () => { if (icon) icon.className = 'fa-solid fa-play'; _previewBtn = null; };
-            _previewAudio.onerror = () => { if (icon) icon.className = 'fa-solid fa-play'; _previewBtn = null; };
+            _previewAudio.onended = () => { if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio'); _previewBtn = null; };
+            _previewAudio.onerror = () => { if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio'); _previewBtn = null; };
             await _previewAudio.play();
           } else {
             if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio');
             _previewBtn = null;
             showToast(d.error || 'Preview failed', 'err');
           }
         } catch (err) {
           if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio');
           _previewBtn = null;
           showToast('Preview error', 'err');
         }
@@ -2722,7 +2757,7 @@
             <input id="tts-text-file" type="file" accept=".txt,.md,text/plain,text/markdown" onchange="importTtsTextFile(event)" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">
             <span id="tts-import-status" role="status" style="font-size:.72rem;color:var(--muted);">File is read in your browser; generation sends text to the speech provider.</span>
           </div>
-          <textarea id="txt" rows="5" maxlength="15000" placeholder="Type, paste, or import text… (up to 15,000 characters)" oninput="onTxt(this)"></textarea>
+          <textarea id="txt" aria-label="Script text" rows="5" maxlength="15000" placeholder="Type, paste, or import text… (up to 15,000 characters)" oninput="onTxt(this)"></textarea>
           <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:.76rem;color:var(--muted);"><span><i class="fa-regular fa-keyboard" style="margin-right:3px;"></i><span id="cc">0</span> / 15,000 characters</span><span><i class="fa-regular fa-clock" style="margin-right:3px;"></i>~<span id="te">0</span> sec</span></div>
           <p id="long-script-hint" hidden role="status" style="margin:8px 0 0;color:var(--a2);font-size:.78rem;">Long script: it will be split into up to three parts of 5,000 characters each. Each part will have its own player and download.</p>
         </div>
@@ -2734,9 +2769,15 @@
           <div style="min-width:0;">
             <span class="slbl"><i class="fa-solid fa-robot" style="margin-right:5px;color:var(--a2);"></i>Voice Character</span>
             <div id="dd-voice"></div>
+                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice)">Preview selected voice</button>
           </div>
         </div>
-        <div class="controls-grid">
+        <div class="studio-format">
+            <label class="slbl" for="sel-fmt"><i class="fa-solid fa-file-audio" style="color:#fb923c;margin-right:5px;"></i>Format</label>
+            <select id="sel-fmt"><option value="mp3">MP3 (Recommended)</option><option value="wav">WAV (Studio)</option></select>
+          </div>
+            <details class="studio-settings"><summary>Advanced voice settings</summary>
+            <div class="controls-grid">
           <div class="ctrl">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;"><span style="font-size:.78rem;font-weight:600;color:var(--muted);"><i class="fa-solid fa-gauge-high" style="color:var(--ok);margin-right:4px;"></i>Speed</span><span id="badge-rate" class="mono" style="font-size:.76rem;background:rgba(61,214,140,0.1);color:var(--ok);padding:2px 8px;border-radius:20px;">1.0x</span></div>
             <input type="range" id="sl-rate" min="0.5" max="2.0" step="0.1" value="1.0" oninput="n$('badge-rate').textContent=parseFloat(this.value).toFixed(1)+'x'">
@@ -2767,10 +2808,6 @@
               <option value="sports-commentary">⚽ Sports</option><option value="documentary-narration">🎥 Documentary</option>
             </select>
           </div>
-          <div>
-            <span class="slbl"><i class="fa-solid fa-file-audio" style="color:#fb923c;margin-right:5px;"></i>Format</span>
-            <select id="sel-fmt"><option value="mp3">MP3 (Recommended)</option><option value="wav">WAV (Studio)</option></select>
-          </div>
         </div>
 
         <!-- ✅ Natural Mode Toggle -->
@@ -2792,7 +2829,8 @@
           #natural-mode-toggle:checked + span { background: linear-gradient(135deg, var(--a1), var(--a2)) !important; box-shadow: 0 0 12px rgba(59,158,255,0.4); }
           #natural-mode-toggle:checked + span + span { transform: translateX(22px); }
         </style>
-      </div>
+      </details>
+          </div>
 
       <!-- Multi Mode Container -->
       <div id="multi-mode-container" class="hidden">
@@ -2815,7 +2853,8 @@
 
         <div id="dialogue-lines" style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;"></div>
       </div>
-      <button id="gen-btn" class="btn-primary" onclick="doGenerate()"><span id="gen-lbl"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice</span></button>
+      <button id="gen-btn" class="btn-primary" onclick="doGenerate()"><span id="gen-lbl"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio</span></button>
+          <p id="generation-error" class="studio-error" role="alert" hidden></p>
       <div id="result-area" class="hidden">
         <!-- Custom Player UI -->
         <div style="background:rgba(255,255,255,0.015);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:18px;">
@@ -2832,7 +2871,7 @@
           </div>
           <!-- Waveform Player control bar -->
           <div style="display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:12px;padding:10px 14px;border:1px solid var(--border);">
-            <button id="play-pause-btn" onclick="togglePlayPause()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 0 10px rgba(59,158,255,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'">
+            <button id="play-pause-btn" type="button" aria-label="Play audio" onclick="togglePlayPause()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 0 10px rgba(59,158,255,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'">
               <i class="fa-solid fa-play" id="play-pause-icon"></i>
             </button>
             <span id="player-time-current" style="font-size:.72rem;font-family:'Space Mono',monospace;color:var(--txt2);min-width:32px;">0:00</span>
@@ -2858,7 +2897,7 @@
             <span id="player-time-duration" style="font-size:.72rem;font-family:'Space Mono',monospace;color:var(--txt2);min-width:32px;text-align:right;">0:00</span>
           </div>
         </div>
-        <audio id="player" style="display:none;"></audio>
+        <audio id="player" preload="metadata" style="display:none;"></audio>
         <div class="dl-tabs">
           <div class="dl-tab active" onclick="setDlTab('mp3',this)"><i class="fa-solid fa-file-audio" style="margin-right:5px;"></i>MP3</div>
           <div class="dl-tab" onclick="setDlTab('wav',this)"><i class="fa-solid fa-wave-square" style="margin-right:5px;"></i>WAV</div>
@@ -2924,13 +2963,13 @@
         <h3 style="font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--a3);"></i>Recent Generations</h3>
         <button onclick="clearHistory()" style="font-size:.74rem;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Syne',sans-serif;"><i class="fa-solid fa-trash" style="margin-right:4px;"></i>Clear All</button>
       </div>
-      <p style="font-size:.72rem;color:var(--muted);margin-top:-6px;margin-bottom:14px;text-align:left;display:flex;align-items:flex-start;gap:6px;line-height:1.4;"><i class="fa-solid fa-circle-info" style="color:var(--a1);margin-top:2px;flex-shrink:0;"></i> <span>Note: Up to 50 generations are saved in your browser storage. Generating more will replace the oldest ones. Download your audios to keep them permanently.</span></p>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:-6px;margin-bottom:14px;text-align:left;display:flex;align-items:flex-start;gap:6px;line-height:1.4;"><i class="fa-solid fa-circle-info" style="color:var(--a1);margin-top:2px;flex-shrink:0;"></i> <span>Your browser keeps up to 15 recent generations, depending on available storage. Download an audio file to keep it.</span></p>
       <div id="history-list" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
 
     <div class="glass" style="padding:24px;">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-ear-listen" style="color:var(--a2);"></i>Quick Voice Previews</h3>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;">
+      <div class="quick-voice-grid">
         ${['en-US', 'hi-IN', 'es-ES', 'fr-FR'].map(code => { const l = S.languages.find(x => x.code === code) || { flag: '🌐', name: code }; return `<div class="vpc" onclick="doPreview('${code}','female-1',this)"><div style="font-size:1.9rem;margin-bottom:6px;">${l.flag}</div><div style="font-weight:700;font-size:.76rem;font-family:'Syne',sans-serif;color:var(--txt);">${l.name}</div><div style="font-size:.7rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:3px;"><i class="fa-solid fa-play" style="font-size:.58rem;"></i>Preview</div></div>`; }).join('')}
       </div>
     </div>
@@ -3002,7 +3041,7 @@
           </div>
 
           <!-- Voices Cards Grid -->
-          <div class="voice-library-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;">
+          <div class="voice-library-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 285px),1fr));gap:14px;">
             ${filtered.map(v => `<div class="gcard" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;border-radius:16px;transition:all .2s;position:relative;">
               <div>
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
@@ -3078,10 +3117,12 @@
       function navigate(page) {
         const app = n$('app'); window.scrollTo({ top: 0, behavior: 'smooth' });
         const pages = { home: renderHome, voices: renderVoices };
+        clearLongScriptParts();
+        ttsMode = 'single';
         app.innerHTML = (pages[page] || renderHome)();
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
         const ab = n$('nav-' + page); if (ab) ab.classList.add('nav-active');
-        if (page === 'home') { loadStats(); setTimeout(() => { buildLangDD(); buildVoiceDD(); }, 0); }
+        if (page === 'home') { loadStats(); initCustomPlayer(); setTimeout(() => { buildLangDD(); buildVoiceDD(); }, 0); }
       }
 
       function toggleToolsDropdown(e) {
@@ -3372,19 +3413,21 @@
 
       async function doGenerateMulti() {
         const lines = document.querySelectorAll('#dialogue-lines > div');
-        if (lines.length === 0) { showToast('Please add at least one dialogue line!', 'err'); return; }
+        if (!lines.length) { setGenerationError('Add at least one dialogue line.'); return; }
         const script = [];
+        const settings = { language: S.lang, natural: S.naturalMode };
         for (const line of lines) {
           const select = line.querySelector('.dl-voice-select');
           const textarea = line.querySelector('.dl-text-area');
           const val = textarea.value.trim();
-          if (!val) { showToast('Please fill all dialogue boxes!', 'err'); textarea.focus(); return; }
+          if (!val) { setGenerationError('Enter text for each dialogue line.'); textarea.focus(); return; }
           script.push({ voice: select.value, text: val });
         }
         const btn = n$('gen-btn'), lbl = n$('gen-lbl'), res = n$('result-area');
-        btn.disabled = true; res.classList.add('hidden');
+        btn.disabled = true;
+        let audioCtx;
         try {
-          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           const decodedBuffers = [];
           for (let i = 0; i < script.length; i++) {
             lbl.innerHTML = `<span class="spinner"></span><span style="margin-left:9px;">Generating Line ${i+1}/${script.length}…</span>`;
@@ -3392,7 +3435,7 @@
             const vdata = S.voices.find(v => v.id === line.voice) || { rate: 1.0, pitch: 0, style: 'general' };
             const fd = new FormData();
             fd.append('text', line.text);
-            fd.append('language', S.lang);
+            fd.append('language', settings.language);
             fd.append('voice_type', line.voice);
             fd.append('rate', (vdata.rate || 1.0).toFixed(2));
             fd.append('pitch', (vdata.pitch || 0).toString());
@@ -3401,7 +3444,7 @@
             fd.append('emotion', 'neutral');
             fd.append('format', 'mp3');
             fd.append('response_type', 'base64');
-            fd.append('natural_mode', S.naturalMode ? 'true' : 'false');
+            fd.append('natural_mode', settings.natural ? 'true' : 'false');
 
             const r = await fetch('/generate', { method: 'POST', body: fd });
             const d = await r.json();
@@ -3429,49 +3472,51 @@
           }
 
           const wavBlob = bufferToWav(combinedBuffer);
-          const wavUrl = URL.createObjectURL(wavBlob);
-          S.lastAudio = wavUrl;
+          const wavData = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(wavBlob);
+          });
+          clearLongScriptParts();
+          S.lastAudio = wavData;
           S.lastFile = `dialogue_${Date.now()}.wav`;
-          n$('player').src = wavUrl;
+          n$('player').src = wavData;
 
-          setTxt('custom-player-meta', `Multi-Voice Dialogue · ${script.length} Lines · ${S.lang}`);
+          setTxt('custom-player-meta', `Multi-Voice Dialogue · ${script.length} Lines · ${settings.language}`);
           setTxt('custom-player-badge', '👥 Dialogue');
           setTxt('gen-info', `Dialogue created with ${script.length} voice parts`);
           res.classList.remove('hidden');
 
-          document.querySelector('.dl-tabs').classList.add('hidden');
-          n$('dl-mp3-btn').innerHTML = `<button onclick="doDownloadMulti()" style="width:100%;background:rgba(61,214,140,0.12);border:1px solid rgba(61,214,140,0.28);color:var(--ok);border-radius:12px;padding:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;font-size:.9rem;transition:background .2s;"><i class="fa-solid fa-download" style="margin-right:6px;"></i>Download Dialogue WAV</button>`;
-          n$('dl-wav-btn').classList.add('hidden');
+          setDownloadFormat('wav');
 
           showToast('Dialogue generated! 🎉');
-          saveToHistory(`Dialogue (${script.length} lines)`, S.lang, 'Multi-Voice', wavUrl, 'wav');
+          saveToHistory(`Dialogue (${script.length} lines)`, settings.language, 'Multi-Voice', wavData, 'wav');
         } catch (e) {
-          showToast(e.message || 'Dialogue generation failed. Try again.', 'err');
+          setGenerationError(e.message || 'Dialogue generation failed. Please try again.');
           console.error(e);
         } finally {
+          audioCtx?.close().catch(() => {});
           btn.disabled = false;
-          lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice';
+          lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio';
         }
       }
 
-      function doDownloadMulti() {
-        if (!S.lastAudio) return;
-        const a = document.createElement('a');
-        a.href = S.lastAudio;
-        a.download = S.lastFile;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      let longScriptRun = null;
+
+      function clearLongScriptParts() {
+        const list = n$('long-script-parts');
+        list?.querySelectorAll('[data-download-url]').forEach(link => URL.revokeObjectURL(link.dataset.downloadUrl));
+        list?.replaceChildren();
+        n$('long-script-results')?.classList.add('hidden');
+        longScriptRun = null;
       }
 
-      function resetDownloadControls() {
-        n$('dl-mp3-btn').innerHTML = `<button onclick="doDownload('mp3')" style="width:100%;background:rgba(61,214,140,0.12);border:1px solid rgba(61,214,140,0.28);color:var(--ok);border-radius:12px;padding:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;font-size:.9rem;transition:background .2s;" onmouseover="this.style.background='rgba(61,214,140,0.22)'" onmouseout="this.style.background='rgba(61,214,140,0.12)'"><i class="fa-solid fa-download" style="margin-right:6px;"></i>Download MP3</button>`;
-        n$('dl-wav-btn').innerHTML = `<button onclick="doDownload('wav')" style="width:100%;background:rgba(124,95,230,0.12);border:1px solid rgba(124,95,230,0.28);color:var(--a2);border-radius:12px;padding:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;font-size:.9rem;transition:background .2s;" onmouseover="this.style.background='rgba(124,95,230,0.22)'" onmouseout="this.style.background='rgba(124,95,230,0.12)'"><i class="fa-solid fa-download" style="margin-right:6px;"></i>Download WAV (uncompressed)</button>`;
-        document.querySelector('.dl-tabs').classList.remove('hidden');
-        const tabs = document.querySelectorAll('.dl-tabs .dl-tab');
-        tabs[0]?.classList.remove('hidden');
-        tabs[1]?.classList.remove('hidden');
-        n$('long-script-results')?.classList.add('hidden');
-        n$('long-script-parts')?.replaceChildren();
-        if (tabs[0]) setDlTab('mp3', tabs[0]);
+      function setGenerationError(message = '') {
+        const error = n$('generation-error');
+        if (!error) return;
+        error.textContent = message;
+        error.hidden = !message;
       }
 
       function setDownloadFormat(format) {
@@ -3483,27 +3528,28 @@
         setDlTab(format === 'wav' ? 'wav' : 'mp3', format === 'wav' ? wavTab : mp3Tab);
       }
 
-      function splitTtsText(text, maxChars = 5000) {
-        let remaining = (text || '').trim();
+      function splitTtsText(text, maxChars = 5000, maxParts = 3) {
+        let remaining = Array.from(text.trim());
         const parts = [];
-        const boundaries = ['\n\n', '\n', '. ', '! ', '? ', '। ', '。', '！', '？', '؟', '; ', ': ', ' '];
         while (remaining.length > maxChars) {
-          const head = remaining.slice(0, maxChars);
-          let cut = 0;
-          for (const boundary of boundaries) {
-            const position = head.lastIndexOf(boundary);
-            if (position < maxChars * 0.55) continue;
-            const candidate = position + (boundary.trim().length || 0);
-            if (candidate > cut) cut = candidate;
+          const availableParts = maxParts - parts.length - 1;
+          const earliest = Math.max(Math.floor(maxChars * .75), remaining.length - availableParts * maxChars);
+          let wordBoundary = 0;
+          let sentenceBoundary = 0;
+          for (let i = maxChars; i >= earliest && i > 0; i--) {
+            const before = remaining[i - 1];
+            const after = remaining[i];
+            if (/\s/u.test(before) || /\s/u.test(after)) wordBoundary ||= i;
+            if (before === '\n' || /[.!?।。！？؟]/u.test(before) && /\s/u.test(after)) {
+              sentenceBoundary = i;
+              break;
+            }
           }
-          if (!cut) cut = maxChars;
-          if (cut > 0 && /[\uD800-\uDBFF]/.test(remaining.charAt(cut - 1))) cut -= 1;
-          const part = remaining.slice(0, cut).trim();
-          if (!part) break;
-          parts.push(part);
-          remaining = remaining.slice(cut).trimStart();
+          const cut = sentenceBoundary || wordBoundary || maxChars;
+          parts.push(remaining.slice(0, cut).join('').trim());
+          remaining = Array.from(remaining.slice(cut).join('').trimStart());
         }
-        if (remaining) parts.push(remaining);
+        if (remaining.length) parts.push(remaining.join(''));
         return parts;
       }
 
@@ -3526,8 +3572,7 @@
         const actions = document.createElement('div');
         actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
         const download = document.createElement('a');
-        download.href = part.audio_data;
-        download.download = part.filename;
+        prepareVoiceDownload(download, part.audio_data, part.filename);
         download.textContent = `Download ${format.toUpperCase()}`;
         download.style.cssText = 'display:inline-flex;padding:8px 11px;border:1px solid var(--line);border-radius:8px;color:var(--blue);font-size:.8rem;font-weight:700;';
         const edit = document.createElement('button');
@@ -3542,7 +3587,7 @@
 
       async function doGenerateLongScript(text) {
         const chunks = splitTtsText(text);
-        if (chunks.length > 3) { showToast('Long-script mode supports up to 15,000 characters per run.', 'err'); return; }
+        if (chunks.length > 3) { setGenerationError('Enter up to 15,000 characters per script.'); return; }
         const btn = n$('gen-btn'), lbl = n$('gen-lbl'), res = n$('result-area');
         const panel = n$('long-script-results'), list = n$('long-script-parts'), status = n$('long-script-status');
         const rateEl = n$('sl-rate'), pitchEl = n$('sl-pitch'), volEl = n$('sl-vol'), styleEl = n$('sel-style');
@@ -3552,19 +3597,25 @@
         const volVal = volEl ? parseInt(volEl.value) : 100;
         const styleVal = styleEl ? styleEl.value : 'general';
         const format = fmtEl ? fmtEl.value : 'mp3';
-        const vdata = S.voices.find(v => v.id === S.voice) || { name: S.voice };
-        if (res) res.classList.add('hidden');
-        if (list) list.replaceChildren();
-        if (panel) panel.classList.remove('hidden');
-        if (status) status.textContent = `Preparing ${chunks.length} parts. Each part is sent separately; generated parts are not saved in browser history.`;
+        const settings = { language: S.lang, voice: S.voice, natural: S.naturalMode };
+        const key = JSON.stringify([text, settings, rateVal, pitchVal, volVal, styleVal, format]);
+        if (longScriptRun?.key !== key || longScriptRun.complete === chunks.length || !list.children.length) {
+          clearLongScriptParts();
+          longScriptRun = { key, complete: 0 };
+        }
+        const run = longScriptRun;
+        panel.classList.remove('hidden');
+        status.textContent = run.complete
+          ? `Resuming at part ${run.complete + 1} of ${chunks.length}…`
+          : `Preparing ${chunks.length} parts. Download any parts you want to keep.`;
         btn.disabled = true;
         try {
-          for (let index = 0; index < chunks.length; index++) {
+          for (let index = run.complete; index < chunks.length; index++) {
             lbl.innerHTML = `<span class="spinner"></span><span style="margin-left:9px;">Generating part ${index + 1} of ${chunks.length}…</span>`;
             const fd = new FormData();
             fd.append('text', chunks[index]);
-            fd.append('language', S.lang);
-            fd.append('voice_type', S.voice);
+            fd.append('language', settings.language);
+            fd.append('voice_type', settings.voice);
             fd.append('rate', rateVal.toFixed(2));
             fd.append('pitch', pitchVal.toString());
             fd.append('volume', volVal.toString());
@@ -3572,7 +3623,7 @@
             fd.append('emotion', 'neutral');
             fd.append('format', format);
             fd.append('response_type', 'base64');
-            fd.append('natural_mode', S.naturalMode ? 'true' : 'false');
+            fd.append('natural_mode', settings.natural ? 'true' : 'false');
             const response = await fetch('/generate', { method: 'POST', body: fd });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || !data.success) throw new Error(data.error || `Part ${index + 1} failed.`);
@@ -3580,30 +3631,35 @@
             setTxt('st-total', fmtN(S.total)); setTxt('st-today', fmtN(S.today));
             const filename = `voicepro_part_${String(index + 1).padStart(2, '0')}.${format}`;
             appendLongScriptPart({ audio_data: data.audio_data, filename, text: chunks[index] }, index + 1, chunks.length, format);
-            if (status) status.textContent = `Part ${index + 1} of ${chunks.length} is ready. Download the parts in order and keep the original script for revisions.`;
+            run.complete++;
+            res.classList.add('hidden');
+            status.textContent = `Part ${run.complete} of ${chunks.length} is ready. Download the parts in order.`;
           }
           showToast(`${chunks.length} script parts are ready.`, 'ok');
         } catch (error) {
-          if (status) status.textContent = `${error.message || 'Generation stopped.'} Completed parts remain available below.`;
-          showToast(error.message || 'Long-script generation stopped.', 'err');
+          setGenerationError(`Part ${run.complete + 1} could not be generated. ${error.message || 'Please try again.'}`);
+          status.textContent = run.complete
+            ? 'Completed parts are still available. Select Generate Audio to resume.'
+            : 'Select Generate Audio to retry.';
         } finally {
           btn.disabled = false;
-          lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice';
+          lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio';
         }
       }
 
       /* ── GENERATE ── */
       async function doGenerate() {
+        if (n$('gen-btn')?.disabled) return;
+        setGenerationError();
         if (ttsMode === 'multi') {
           await doGenerateMulti();
           return;
         }
         const txtEl = n$('txt'); const text = txtEl ? txtEl.value.trim() : '';
-        if (!text) { showToast('Please enter some text first!', 'err'); return; }
-        resetDownloadControls();
-        if (text.length > 5000) {
+        if (!text) { setGenerationError('Enter some text to generate audio.'); txtEl?.focus(); return; }
+        if (Array.from(text).length > 5000) {
           if (S.voice === 'custom-cloned-voice') {
-            showToast('Long scripts are supported with standard voices. Shorten the text to 5,000 characters to use a custom voice.', 'err');
+            setGenerationError('Choose a standard voice for long scripts, or shorten this script to 5,000 characters.');
             return;
           }
           await doGenerateLongScript(text);
@@ -3620,7 +3676,6 @@
           const btn = n$('gen-btn'), lbl = n$('gen-lbl'), res = n$('result-area');
           btn.disabled = true;
           lbl.innerHTML = '<span class="spinner"></span><span style="margin-left:9px;">Processing voice sample…</span>';
-          res.classList.add('hidden');
           try {
             const fetchRes = await fetch(savedSample);
             const audioBlob = await fetchRes.blob();
@@ -3637,6 +3692,7 @@
               S.total++; S.today++; setTxt('st-total', fmtN(S.total)); setTxt('st-today', fmtN(S.today));
               S.lastAudio = d.audio_data;
               S.lastFile = d.filename || `custom_voice_${Date.now()}.mp3`;
+              clearLongScriptParts();
               const playerEl = n$('player');
               playerEl.src = d.audio_data;
               playerEl.play().catch(e => console.log('Autoplay blocked:', e));
@@ -3650,20 +3706,20 @@
               showToast('Voice sample audio is ready! 🎉');
               saveToHistory(text, S.lang, customName, d.audio_data, 'mp3');
             } else {
-              showToast(d.error || 'Voice sample processing failed. Please retry.', 'err');
+              setGenerationError(d.error || 'Voice sample processing failed. Please try again.');
             }
           } catch (e) {
-            showToast('Could not reach the voice sample provider.', 'err');
+            setGenerationError('Could not reach the voice sample provider. Please try again.');
             console.error(e);
           } finally {
             btn.disabled = false;
-            lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice';
+            lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio';
           }
           return;
         }
 
         const btn = n$('gen-btn'), lbl = n$('gen-lbl'), res = n$('result-area');
-        btn.disabled = true; lbl.innerHTML = '<span class="spinner"></span><span style="margin-left:9px;">Generating…</span>'; res.classList.add('hidden');
+        btn.disabled = true; lbl.innerHTML = '<span class="spinner"></span><span style="margin-left:9px;">Generating…</span>';
         const rateEl = n$('sl-rate');
         const pitchEl = n$('sl-pitch');
         const volEl = n$('sl-vol');
@@ -3686,6 +3742,7 @@
           if (d.success) {
             S.total++; S.today++; setTxt('st-total', fmtN(S.total)); setTxt('st-today', fmtN(S.today));
             S.lastAudio = d.audio_data; S.lastFile = d.filename;
+            clearLongScriptParts();
             const playerEl = n$('player');
             playerEl.src = d.audio_data;
             playerEl.play().catch(e => console.log('Autoplay blocked:', e));
@@ -3695,17 +3752,18 @@
             setTxt('custom-player-badge', vdata.badge);
             setTxt('gen-info', `${d.method} · ${d.voice_used || S.voice} · ${S.lang}`);
             res.classList.remove('hidden');
-            setDownloadFormat(fmtVal);
+            const outputFormat = d.format || fmtVal;
+            setDownloadFormat(outputFormat);
             if (styleVal !== 'general' && d.applied_style === 'general') {
               setTxt('gen-info', `${d.method} · ${d.voice_used || S.voice} · ${S.lang} · selected style unavailable for this voice/provider`);
               showToast('Audio is ready. This voice/provider does not support the selected style.', 'ok');
             } else {
               showToast('Audio generated! 🎉');
             }
-            saveToHistory(text, S.lang, vdata.name, d.audio_data, fmtVal);
-          } else showToast(d.error || 'Generation failed. Try again.', 'err');
-        } catch (e) { showToast('Network error. Please retry.', 'err'); console.error(e); }
-        finally { btn.disabled = false; lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Voice'; }
+            saveToHistory(text, d.language || S.lang, vdata.name, d.audio_data, outputFormat);
+          } else setGenerationError(d.error || 'Generation failed. Please try again.');
+        } catch (e) { setGenerationError('Could not reach the speech service. Please try again.'); console.error(e); }
+        finally { btn.disabled = false; lbl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i>Generate Audio'; }
       }
 
       /* ── DOWNLOAD ── */
@@ -3720,9 +3778,7 @@
         }
         const ext = type === 'wav' ? 'wav' : 'mp3';
         const filename = (S.lastFile || `voicepro_${Date.now()}`).replace(/\.[^.]+$/, '') + '.' + ext;
-        const a = document.createElement('a');
-        a.href = S.lastAudio; a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        downloadVoiceFile(S.lastAudio, filename);
         showToast(`Downloading ${ext.toUpperCase()}… 🎵`);
       }
 
@@ -3804,16 +3860,19 @@
 
       function initCustomPlayer() {
         const audio = n$('player');
-        if (!audio) return;
+        if (!audio || audio.dataset.playerReady) return;
+        audio.dataset.playerReady = 'true';
 
         audio.addEventListener('play', () => {
           const icon = n$('play-pause-icon');
           if (icon) icon.className = 'fa-solid fa-pause';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Pause audio');
         });
 
         audio.addEventListener('pause', () => {
           const icon = n$('play-pause-icon');
           if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio');
         });
 
         audio.addEventListener('timeupdate', () => {
@@ -3836,6 +3895,7 @@
         audio.addEventListener('ended', () => {
           const icon = n$('play-pause-icon');
           if (icon) icon.className = 'fa-solid fa-play';
+          n$('play-pause-btn')?.setAttribute('aria-label', 'Play audio');
           const prog = n$('player-progress');
           if (prog) prog.style.width = '0%';
           const curTxt = n$('player-time-current');

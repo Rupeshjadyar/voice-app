@@ -22,7 +22,8 @@
   <meta name="theme-color" content="#080d17">
   <link rel="icon" type="image/png" href="/favicon.png">
   <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light')}catch(_){document.documentElement.setAttribute('data-theme','light')}})();</script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707682105347147" crossorigin="anonymous"></script>
+  {% if example %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707682105347147" crossorigin="anonymous"></script>{% endif %}
+  {% include "partials/audio_download.html" %}
   <script type="application/ld+json">{{ schema|tojson }}</script>
   <script type="application/ld+json">{{ breadcrumb_schema|tojson }}</script>
   <script src="/static/analytics.js" defer></script>
@@ -49,7 +50,7 @@
   <main class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/languages">Languages</a> / {{ entry.lang }} ({{ entry.code }})</nav>
     <section class="hero">
-      <div><div class="eyebrow">Text to speech · {{ entry.code }}</div><h1>{{ entry.lang }} text to speech for {{ entry.country }}</h1><p>Use the VoicePro studio to turn written {{ entry.lang }} into audio. This page opens the studio with the {{ entry.code }} locale selected, so you can check the voice options currently available for that locale before generating.</p><p style="margin-top:20px"><a class="button" href="/?language={{ entry.code }}#app">Create {{ entry.lang }} audio</a></p></div>
+      <div><div class="eyebrow">Text to speech · {{ entry.code }}</div><h1>{{ entry.lang }} text to speech for {{ entry.country }}</h1><p>Generate an MP3 with the {{ entry.code }} voice selector. Open the full studio for WAV, speaking controls, and longer scripts.</p><p style="margin-top:20px"><a class="button" href="/?language={{ entry.code }}#app">Open full {{ entry.lang }} studio</a></p></div>
       <div class="flag" aria-hidden="true">{{ flag }}</div>
     </section>
     <section class="facts" aria-label="Language details">
@@ -57,9 +58,6 @@
       <div class="fact"><small>Locale</small><strong>{{ entry.code }}</strong></div>
       <div class="fact"><small>Writing system</small><strong>{{ writing_system }}</strong></div>
       <div class="fact"><small>Configured voice profiles</small><strong>{% if voice_names %}{{ voice_names|length }}{% else %}See studio options{% endif %}</strong></div>
-    </section>
-    <section class="panel"><h2>Language, script, and regional voice settings</h2><p>{{ native_name }} is the native name shown for {{ entry.lang }}. The locale combines a language with a regional setting, so the same language may have separate options for different countries. This page uses the {{ writing_system }} writing system and {{ text_direction }} text direction. {{ writing_tip }} Pick the locale closest to your listeners, then use the studio’s voice picker to confirm the current provider options. Voice availability can change as providers update their catalogs.</p>
-      {% if voice_names %}<p><strong>Profiles currently configured for {{ entry.code }}:</strong> {{ voice_names|join(', ') }}.</p>{% endif %}
     </section>
     <section class="panel" id="locale-tool"><h2>Try {{ entry.lang }} text to speech</h2><p>Enter a short phrase to hear the selected locale. Review the result for names, numbers, and regional pronunciation before using it.</p>
       <form id="locale-tts-form" data-language="{{ entry.code }}" aria-label="{{ entry.lang }} speech generator">
@@ -72,21 +70,32 @@
             <option value="male-1">Male voice 1</option><option value="male-2">Male voice 2</option><option value="male-3">Male voice 3</option><option value="male-4">Male voice 4</option><option value="male-5">Male voice 5</option>
           </select>
           <button id="locale-tts-submit" class="button" type="submit">Generate MP3</button>
-          <a id="locale-tts-download" class="chip" hidden>Download audio</a>
+          <a id="locale-tts-download" class="chip" hidden>Download MP3</a>
         </div>
         <p id="locale-tts-status" role="status" aria-live="polite"></p>
         <audio id="locale-tts-audio" controls preload="none" hidden style="width:100%;margin-top:12px"></audio>
       </form>
     </section>
-    <section class="panel"><h2>Make audio in three steps</h2><div class="steps"><div class="step"><b>1. Enter your script</b><span>Paste or type the {{ entry.lang }} text you want spoken.</span></div><div class="step"><b>2. Check the locale and voice</b><span>The studio selects {{ entry.code }}; choose from the options shown above.</span></div><div class="step"><b>3. Generate and review</b><span>Listen to the result, adjust available speech controls in the full studio, and download the generated audio.</span></div></div></section>
-    {% if sample %}<section class="panel"><h2>A {{ entry.lang }} sample</h2><p>Use this short phrase to check pronunciation, then replace it with your own script in the studio.</p><blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ sample }}</blockquote><p><a href="/?language={{ entry.code }}#app">Open the studio with {{ entry.lang }} selected →</a></p></section>{% endif %}
-    <section class="panel faq"><h2>About {{ entry.lang }} text to speech</h2>
-      <details open><summary>How do I create {{ entry.lang }} speech?</summary><p>Open the studio from this page, enter your text, verify the {{ entry.code }} locale, select one of the voices shown there, and generate audio.</p></details>
-      <details><summary>Are regional voices identical across countries?</summary><p>No. Locale options are regional settings, and voice availability or pronunciation can differ. Check the selected locale and listen to the output before using it.</p></details>
-      <details><summary>Can I use any script or punctuation?</summary><p>You can enter Unicode text. For the best result, use text written in the selected language and review names, abbreviations, numbers, and punctuation in the generated audio.</p></details>
-      <details><summary>What are the available usage rights?</summary><p>Rights depend on the speech provider and how you plan to use the audio. Review the provider’s current terms and the destination platform’s rules before commercial publication.</p></details>
+    {% if example %}
+    <section class="panel" id="audio-example">
+      <h2>{{ example.title }}</h2>
+      <blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ sample }}</blockquote>
+      <audio controls preload="none" aria-label="{{ example.title }} sample" src="{{ url_for('speech_sample', filename=example.audio) }}" style="width:100%;margin:12px 0"></audio>
+      <p>{{ example.tip }}</p>
+      <p><a href="{{ example.guide }}">Read the practice guide</a></p>
     </section>
-    <section class="panel"><h2>Related language pages</h2><div class="related">{% for item in related %}<a class="chip" href="{{ item.url }}">{{ item.lang }} · {{ item.country }}</a>{% endfor %}<a class="chip" href="/languages">Browse all 104 language pages</a></div></section>
+    {% endif %}
+    <section class="panel">
+      <h2>Voice and pronunciation</h2>
+      <p>{{ writing_tip }}</p>
+      {% if voice_names %}
+      <details><summary>Configured voice models for {{ entry.code }}</summary>
+        <ul>{% for voice in voice_names %}<li><code>{{ voice }}</code></li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      <p><a href="/blog/100-languages-and-voices-guide">How to compare voices and regional options</a></p>
+    </section>
+    <section class="panel"><h2>{% if related %}Related language pages{% else %}Browse languages{% endif %}</h2><div class="related">{% for item in related %}<a class="chip" href="{{ item.url }}">{{ item.lang }} · {{ item.country }}</a>{% endfor %}<a class="chip" href="/languages">All language and regional pages</a></div></section>
   </main>
   <footer><div class="wrap"><a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/contact">Contact</a><p>Voice options depend on the configured speech provider and can change.</p></div></footer>
   <script>
@@ -100,10 +109,9 @@
       const download = document.getElementById('locale-tts-download');
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (submit.disabled) return;
         if (!text.value.trim()) { text.focus(); status.textContent = 'Enter some text first.'; return; }
         submit.disabled = true;
-        download.hidden = true;
-        audio.hidden = true;
         status.textContent = 'Generating audio…';
         const payload = new FormData();
         payload.append('text', text.value.trim());
@@ -117,8 +125,7 @@
           if (!response.ok || !result.success) throw new Error(result.error || 'Audio generation failed. Please retry.');
           audio.src = result.audio_data;
           audio.hidden = false;
-          download.href = result.audio_data;
-          download.download = result.filename || 'voicepro-audio.mp3';
+          prepareVoiceDownload(download, result.audio_data, result.filename || 'voicepro-audio.mp3');
           download.hidden = false;
           status.textContent = 'Audio is ready. Listen and download it below.';
         } catch (error) {

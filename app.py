@@ -2390,43 +2390,41 @@ def clone_voice():
             except Exception as cust_err:
                 logging.warning(f"[CLONE] Custom FastAPI engine failed, falling back: {cust_err}")
 
-        # 1. Try High-Fidelity Zero-Shot Neural Voice Cloning (F5-TTS Cloud GPU) with strict timeout
-        if not generated_method:
+        f5_space = os.getenv("F5_TTS_SPACE", "").strip()
+        if not generated_method and f5_space:
+            f5_job = None
             try:
-                import concurrent.futures
-            
-                def _invoke_f5_neural():
-                    from gradio_client import Client, handle_file
-                    hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or None
-                    f5_client = Client("mrfakename/F5-TTS", hf_token=hf_token) if hf_token else Client("mrfakename/F5-TTS")
-                    return f5_client.predict(
-                        ref_audio=handle_file(ref_temp_path),
-                        ref_text="",
-                        gen_text=text,
-                        remove_silence=True,
-                        api_name="/predict"
-                    )
+                from gradio_client import Client, handle_file
 
-                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
-                    f5_future = executor.submit(_invoke_f5_neural)
-                    # Allow 25s max for Hugging Face neural response
-                    res_path = f5_future.result(timeout=25.0)
-
-                if res_path and os.path.exists(res_path) and os.path.getsize(res_path) > 1000:
+                hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or None
+                f5_client = Client(
+                    f5_space, token=hf_token, verbose=False, max_workers=2,
+                    httpx_kwargs={"timeout": 8.0}, analytics_enabled=False,
+                )
+                f5_job = f5_client.submit(
+                    ref_audio=handle_file(ref_temp_path), ref_text="", gen_text=text,
+                    remove_silence=True, api_name="/predict",
+                )
+                result = f5_job.result(timeout=15.0)
+                res_path = result[0] if isinstance(result, (tuple, list)) and result else result
+                if isinstance(res_path, str) and os.path.isfile(res_path) and os.path.getsize(res_path) > 1000:
                     import shutil
                     shutil.copyfile(res_path, output_file_path)
                     generated_method = f"F5-TTS Zero-Shot AI Voice Clone ({profile['gender'].capitalize()})"
                     logging.info(f"[CLONE] F5-TTS Neural Cloning successful -> {output_file_path}")
-            except concurrent.futures.TimeoutError:
-                logging.warning("[CLONE] F5-TTS took longer than 25s. Switching immediately to Smart Voice-Clone Engine...")
-                generated_method = None
+            except TimeoutError:
+                if f5_job is not None:
+                    try:
+                        f5_job.cancel()
+                    except Exception:
+                        logging.info("[CLONE] Could not cancel the timed-out F5-TTS job.")
+                logging.warning("[CLONE] F5-TTS response timed out. Trying local or neural voice matching.")
             except Exception as f5_err:
                 logging.warning(f"[CLONE] F5-TTS Neural Cloning fallback: {f5_err}")
-                generated_method = None
 
 
         # 2. Try local XTTS model if available
-        if not generated_method:
+        if not generated_method and not IS_VERCEL:
             try:
                 model = get_xtts_model()
                 if model is not None:
@@ -2737,6 +2735,11 @@ def audio_editor():
     return render_template('audio-editor.html')
 
 
+@app.get('/samples/<filename>')
+def speech_sample(filename):
+    return send_from_directory(os.path.join(app.root_path, 'public', 'samples'), filename)
+
+
 @app.route('/audio-editor.html')
 @app.route('/editor')
 def legacy_audio_editor():
@@ -2954,13 +2957,14 @@ def tts_lang_page(slug):
         f"Create spoken audio from {entry['lang']} text for {entry['country']}. "
         f"Check the current voice options for {locale}, then open the studio with this locale selected."
     )
-    related = [item for item in _PSEO_MANIFEST if item.get('code') != locale and item.get('code', '').split('-')[0] == locale.split('-')[0]][:6]
-    if len(related) < 6:
-        for item in _PSEO_MANIFEST:
-            if item.get('code') != locale and item not in related:
-                related.append(item)
-            if len(related) >= 6:
-                break
+    related = [
+        item for item in _PSEO_MANIFEST
+        if item['code'] != locale and item['code'].split('-')[0].lower() == language_part
+    ]
+    related.extend(
+        item for item in _PSEO_MANIFEST
+        if item['code'] != locale and item['country'] == entry['country'] and item not in related
+    )
     schema = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
@@ -2990,8 +2994,9 @@ def tts_lang_page(slug):
     return render_template(
         'tts_language_page.html', entry=entry, native_name=native_name,
         flag=language_data.get('flag', '🌐'), sample=language_data.get('sample'),
+        example=language_data.get('example'),
         writing_system=writing_system, text_direction=text_direction, writing_tip=writing_tip,
-        voice_names=voice_names, related=related,
+        voice_names=voice_names, related=related[:6],
         canonical=canonical, page_title=f"{entry['lang']} Text to Speech for {entry['country']} | VoicePro",
         meta_description=description, schema=schema, breadcrumb_schema=breadcrumb_schema,
     )

@@ -2,12 +2,24 @@
   "hi-IN": {
     "native_name": "हिन्दी",
     "flag": "🇮🇳",
-    "sample": "नमस्ते! VoicePro AI आपके टेक्स्ट को शानदार आवाज़ में बदलता है।"
+    "sample": "यात्रियों से अनुरोध है कि वे पीली रेखा के पीछे खड़े रहें। अगली ट्रेन शाम पाँच बजकर बीस मिनट पर प्लेटफ़ॉर्म दो से रवाना होगी।",
+    "example": {
+      "title": "Hindi station announcement",
+      "tip": "For an announcement, compare “5:20” with “पाँच बजकर बीस मिनट” and listen for a clean pause between the two sentences. Spell out the platform number when the announcement must be understood over background noise.",
+      "guide": "/blog/hindi-text-to-speech-guide",
+      "audio": "hi-in-voicepro.mp3"
+    }
   },
   "mr-IN": {
     "native_name": "मराठी",
     "flag": "🇮🇳",
-    "sample": "नमस्कार! VoicePro AI तुमच्या मजकुराचे आवाजात रूपांतर करते."
+    "sample": "नमस्कार, ग्रंथालय आज संध्याकाळी सहा वाजता बंद होईल. पुस्तकं परत करण्यासाठी मुख्य प्रवेशद्वाराजवळचा खोका वापरा.",
+    "example": {
+      "title": "Marathi library reminder",
+      "tip": "Compare how two voices read “ग्रंथालय” and “प्रवेशद्वाराजवळचा”. Keep the closing time in the first sentence and the return instructions in the second so both are easy to catch.",
+      "guide": "/blog/marathi-text-to-speech-guide",
+      "audio": "mr-in-voicepro.mp3"
+    }
   },
   "gu-IN": {
     "native_name": "ગુજરાતી",
@@ -72,7 +84,13 @@
   "en-US": {
     "native_name": "English",
     "flag": "🇺🇸",
-    "sample": null
+    "sample": "Welcome to Cedar Street Museum. The photography exhibit opens at ten thirty a.m. Please take the elevator to the second floor.",
+    "example": {
+      "title": "US English museum welcome",
+      "tip": "Listen for the building name and opening time. Try changing “ten thirty a.m.” to “10:30 AM” and compare the pauses. If visitors need to follow the directions once, keep the floor number in a separate sentence.",
+      "guide": "/blog/convert-text-to-mp3-free",
+      "audio": "en-us-voicepro.mp3"
+    }
   },
   "en-GB": {
     "native_name": "English",

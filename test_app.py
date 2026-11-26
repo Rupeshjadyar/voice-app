@@ -1,12 +1,14 @@
 import unittest
 import xml.etree.ElementTree as ET
 import base64
+import io
 import json
 import os
 import re
 import uuid
 from datetime import datetime, timedelta
-from unittest.mock import Mock, patch
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
 
 import app as app_module
 from app import app, _PSEO_MANIFEST
@@ -35,8 +37,8 @@ class VoiceProRoutesTest(unittest.TestCase):
     def test_mobile_and_voice_navigation_targets_exist(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'id="mobile-menu"', response.data)
-        self.assertIn(b'aria-controls="mobile-menu"', response.data)
+        self.assertIn(b'id="site-mobile-menu"', response.data)
+        self.assertIn(b'aria-controls="site-mobile-menu"', response.data)
         self.assertIn(b'id="studio-guide"', response.data)
         self.assertIn(b'id="app"', response.data)
         self.assertIn(b'href="/languages"', response.data)
@@ -60,11 +62,15 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertIn(b'<meta name="robots" content="noindex, follow">', response.data)
         self.assertNotIn(b'data-ad-slot="auto"', response.data)
 
-    def test_legacy_blog_urls_redirect_to_real_guide(self):
+    def test_guide_urls_and_legacy_alias(self):
+        response = self.client.get('/blog.html')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response.headers['Location'], '/blog')
         for path in ('/blog', '/blog/what-is-ai-text-to-speech'):
-            response = self.client.get(path)
-            self.assertEqual(response.status_code, 301)
-            self.assertEqual(response.headers['Location'], '/#studio-guide')
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(f'rel="canonical" href="https://www.texttoaudiomp3.site{path}"'.encode(), response.data)
 
     def test_language_pages_render_and_open_selected_studio_locale(self):
         self.assertTrue(_PSEO_MANIFEST)
@@ -82,7 +88,8 @@ class VoiceProRoutesTest(unittest.TestCase):
                 self.assertIn(f"/?language={entry['code']}#app".encode(), response.data)
                 self.assertIn(b'id="locale-tts-form"', response.data)
                 self.assertIn(b'name="twitter:description"', response.data)
-                self.assertIn(b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', response.data)
+                has_ads = b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' in response.data
+                self.assertEqual(has_ads, entry['code'] in {'hi-IN', 'mr-IN', 'en-US'})
                 self.assertNotIn(b'hreflang=', response.data)
                 self.assertNotIn(b'aggregateRating', response.data)
                 self.assertNotIn(b'royalty-free', response.data)
@@ -120,7 +127,25 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertIn('https://www.texttoaudiomp3.site/', locs)
         self.assertIn('https://www.texttoaudiomp3.site/languages', locs)
         self.assertEqual(sum('/tts/' in loc for loc in locs), 104)
-        self.assertFalse(any('/blog' in loc or '/voice-cloning' in loc for loc in locs))
+        self.assertIn('https://www.texttoaudiomp3.site/blog', locs)
+        self.assertIn('https://www.texttoaudiomp3.site/blog/what-is-ai-text-to-speech', locs)
+        self.assertFalse(any('/voice-cloning' in loc or '/blog.html' in loc for loc in locs))
+
+    def test_locale_examples_are_playable_files(self):
+        examples = (
+            ('hindi-text-to-speech-india', 'hi-in-voicepro.mp3'),
+            ('marathi-text-to-speech-india', 'mr-in-voicepro.mp3'),
+            ('english-text-to-speech-usa', 'en-us-voicepro.mp3'),
+        )
+        for slug, filename in examples:
+            with self.subTest(locale=slug):
+                page = self.client.get(f'/tts/{slug}')
+                self.assertEqual(page.status_code, 200)
+                self.assertIn(f'src="/samples/{filename}"'.encode(), page.data)
+                with self.client.get(f'/samples/{filename}') as audio:
+                    self.assertEqual(audio.status_code, 200)
+                    self.assertEqual(audio.mimetype, 'audio/mpeg')
+                    self.assertGreater(len(audio.data), 2000)
 
     def test_xml_sitemap_is_not_a_visible_footer_link(self):
         for path in ('/languages', '/tts/hindi-text-to-speech-india'):
@@ -274,6 +299,36 @@ class VoiceProRoutesTest(unittest.TestCase):
         response = self.client.post('/api/clone-voice', data={'text': ''})
         self.assertEqual(response.status_code, 400)
         self.assertFalse(response.json['success'])
+
+    def test_voice_sample_uses_neural_matching_without_an_optional_provider(self):
+        profile = {
+            'gender': 'male', 'is_male': True, 'voice_type': 'male-1',
+            'median_f0': 110.0, 'timbre': 'balanced',
+        }
+
+        async def generate_sample(*args, filepath, **kwargs):
+            Path(filepath).write_bytes(b'ID3' + bytes(1200))
+            return True
+
+        with (
+            patch.dict(os.environ, {'CUSTOM_HF_API_URL': '', 'F5_TTS_SPACE': ''}),
+            patch.object(app_module, 'IS_VERCEL', True),
+            patch.object(app_module, 'EDGE_AVAILABLE', True),
+            patch.object(app_module, 'analyze_voice_sample', return_value=profile),
+            patch.object(app_module, 'get_xtts_model') as local_model,
+            patch('gradio_client.Client') as gradio_client,
+            patch.object(app_module, '_generate_edge', AsyncMock(side_effect=generate_sample)) as edge,
+        ):
+            response = self.client.post('/api/clone-voice', data={
+                'reference_audio': (io.BytesIO(b'RIFF' + bytes(64)), 'sample.wav'),
+                'text': 'Good morning.',
+                'language': 'en-US',
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json['success'])
+        edge.assert_awaited_once()
+        gradio_client.assert_not_called()
+        local_model.assert_not_called()
 
 
 if __name__ == '__main__':

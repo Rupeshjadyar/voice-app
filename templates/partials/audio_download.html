@@ -1,0 +1,25 @@
+<script>
+  function prepareVoiceDownload(link, source, filename) {
+    if (link.dataset.downloadUrl) URL.revokeObjectURL(link.dataset.downloadUrl);
+    delete link.dataset.downloadUrl;
+
+    const encoded = /^data:(audio\/[\w.+-]+);base64,(.+)$/.exec(source);
+    if (encoded) {
+      const binary = atob(encoded[2]);
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      link.dataset.downloadUrl = URL.createObjectURL(new Blob([bytes], { type: encoded[1] }));
+    }
+    link.href = link.dataset.downloadUrl || source;
+    link.download = filename;
+  }
+
+  function downloadVoiceFile(source, filename) {
+    const link = document.createElement('a');
+    prepareVoiceDownload(link, source, filename);
+    document.body.append(link);
+    link.click();
+    link.remove();
+    const objectUrl = link.dataset.downloadUrl;
+    if (objectUrl) window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  }
+</script>
