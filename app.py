@@ -2928,6 +2928,10 @@ def tts_lang_page(slug):
         if language_code == entry['code']
     })
     native_name = language_data.get('native_name') or entry['lang']
+    # Only pages with authored, locale-specific examples are eligible for search
+    # indexing. The remaining locale tools stay public and usable, but are kept
+    # out of the index until they have enough original editorial content.
+    indexable = bool(language_data.get('example'))
     locale = entry['code']
     language_part = locale.split('-')[0].lower()
     rtl_languages = {'ar', 'fa', 'he', 'ps', 'ur'}
@@ -2999,6 +3003,7 @@ def tts_lang_page(slug):
         voice_names=voice_names, related=related[:6],
         canonical=canonical, page_title=f"{entry['lang']} Text to Speech for {entry['country']} | VoicePro",
         meta_description=description, schema=schema, breadcrumb_schema=breadcrumb_schema,
+        indexable=indexable,
     )
 
 
@@ -3049,6 +3054,7 @@ def sitemap_xml():
     urls_xml.extend(
         f"  <url><loc>{escape(base + entry['url'])}</loc><priority>0.6</priority></url>"
         for entry in _PSEO_MANIFEST
+        if _PSEO_LANGUAGE_DATA.get(entry.get('code'), {}).get('example')
     )
     newline = chr(10)
     xml = '<?xml version="1.0" encoding="UTF-8"?>' + newline

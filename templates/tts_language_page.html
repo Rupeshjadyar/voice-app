@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ meta_description }}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="robots" content="{{ 'index, follow, max-image-preview:large' if indexable else 'noindex, follow' }}">
   <link rel="canonical" href="{{ canonical }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ page_title }}">

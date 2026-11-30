@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 import app as app_module
-from app import app, _PSEO_MANIFEST
+from app import app, _PSEO_MANIFEST, _PSEO_LANGUAGE_DATA
 
 
 class VoiceProRoutesTest(unittest.TestCase):
@@ -90,6 +90,9 @@ class VoiceProRoutesTest(unittest.TestCase):
                 self.assertIn(b'name="twitter:description"', response.data)
                 has_ads = b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' in response.data
                 self.assertEqual(has_ads, entry['code'] in {'hi-IN', 'mr-IN', 'en-US'})
+                indexable = bool(_PSEO_LANGUAGE_DATA.get(entry['code'], {}).get('example'))
+                robots = b'<meta name="robots" content="index, follow, max-image-preview:large">' if indexable else b'<meta name="robots" content="noindex, follow">'
+                self.assertIn(robots, response.data)
                 self.assertNotIn(b'hreflang=', response.data)
                 self.assertNotIn(b'aggregateRating', response.data)
                 self.assertNotIn(b'royalty-free', response.data)
@@ -126,7 +129,11 @@ class VoiceProRoutesTest(unittest.TestCase):
         locs = [item.text for item in root.findall('.//{*}loc')]
         self.assertIn('https://www.texttoaudiomp3.site/', locs)
         self.assertIn('https://www.texttoaudiomp3.site/languages', locs)
-        self.assertEqual(sum('/tts/' in loc for loc in locs), 104)
+        expected_indexable = sum(
+            bool(_PSEO_LANGUAGE_DATA.get(entry['code'], {}).get('example'))
+            for entry in _PSEO_MANIFEST
+        )
+        self.assertEqual(sum('/tts/' in loc for loc in locs), expected_indexable)
         self.assertIn('https://www.texttoaudiomp3.site/blog', locs)
         self.assertIn('https://www.texttoaudiomp3.site/blog/what-is-ai-text-to-speech', locs)
         self.assertFalse(any('/voice-cloning' in loc or '/blog.html' in loc for loc in locs))

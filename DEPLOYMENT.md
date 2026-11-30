@@ -34,6 +34,8 @@ The app enforces request and generated-audio response caps for Vercel's 4.5 MB f
 
 ## Search and AdSense
 
-All 104 locale pages remain available at `/tts/<slug>`, are listed in `/languages` and the XML sitemap, and provide an embedded TTS tool. Their main copy is currently English, so the pages use `lang="en"` and do not claim to be translated `hreflang` versions. Add reviewed native-language copy before labeling any page as a localized translation.
+All 104 locale tools remain available at `/tts/<slug>` and are listed in `/languages`. Only the three locale pages with authored examples and playable samples (Hindi India, Marathi India, and US English) are currently indexable and included in the XML sitemap; the remaining tool pages use `noindex, follow` until locale-specific editorial copy is reviewed. This keeps thin, near-template pages out of an AdSense review while preserving the tools for visitors.
 
-Confirm the publisher ID in `ads.txt` matches the AdSense account. Configure and verify the certified consent message in AdSense Privacy & messaging before serving personalized ads where Google requires it. In Auto ads settings, keep ads away from playback and download controls. Request a site review after verifying the deployed pages.
+Their main copy is English, so the pages use `lang="en"` and do not claim to be translated `hreflang` versions. Add reviewed native-language copy and a useful locale-specific guide before making another page indexable.
+
+Confirm the publisher ID in `ads.txt` matches the AdSense account. Configure and verify the Google-certified consent message in AdSense **Privacy & messaging** before serving personalized ads where Google requires it. The old hand-written cookie banners were removed; they did not provide a certified Google/IAB consent signal. In Auto ads settings, keep ads away from playback and download controls. Request a site review after verifying the deployed pages.
