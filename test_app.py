@@ -72,6 +72,39 @@ class VoiceProRoutesTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(f'rel="canonical" href="https://www.texttoaudiomp3.site{path}"'.encode(), response.data)
 
+    def test_guide_examples_reference_playable_audio(self):
+        examples = {
+            'free-vs-paid-tts-tools': ('guide-compare-aria.mp3', 'guide-compare-guy.mp3'),
+            'elearning-audio-workflow': (
+                'guide-lesson-percent-concept.mp3', 'guide-lesson-percent-example.mp3',
+                'guide-lesson-percent-check.mp3',
+            ),
+        }
+        for slug, filenames in examples.items():
+            with self.subTest(guide=slug):
+                page = self.client.get(f'/blog/{slug}')
+                self.assertEqual(page.status_code, 200)
+                self.assertIn(b'class="sample-transcript"', page.data)
+                self.assertEqual(page.data.count(b'<audio controls preload="none"'), len(filenames))
+                for filename in filenames:
+                    sample_url = f'/samples/{filename}'
+                    self.assertIn(f'src="{sample_url}" type="audio/mpeg"'.encode(), page.data)
+                    with self.client.get(sample_url) as response:
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.mimetype, 'audio/mpeg')
+                        self.assertGreater(len(response.data), 2000)
+
+    def test_ad_tag_is_limited_to_content_pages(self):
+        ad_tag = b'googlesyndication.com/pagead/js/adsbygoogle.js'
+        for path in ('/about', '/contact', '/privacy', '/cookies', '/terms', '/disclaimer'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn(ad_tag, response.data)
+        for path in ('/', '/blog/free-vs-paid-tts-tools'):
+            with self.subTest(path=path):
+                self.assertIn(ad_tag, self.client.get(path).data)
+
     def test_language_pages_render_and_open_selected_studio_locale(self):
         self.assertTrue(_PSEO_MANIFEST)
         directory = self.client.get('/languages')

@@ -1405,10 +1405,13 @@
       .studio-voice-preview { margin-top: 7px; }
       .studio-error { margin: 9px 0 0; color: var(--txt); font-size: .85rem; }
       .studio-result-header { flex-wrap: wrap; gap: 8px; }
+      #audio-link-input { min-width: 0; }
+      .studio-share-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
       .audio-editor-section, .custom-voice-section { width: 100%; min-width: 0; }
       @media (max-width: 560px) {
         .audio-editor-section > .glass, .custom-voice-section > .glass { padding: 18px !important; }
         #tab-btn-single, #tab-btn-multi { min-width: 0; white-space: normal !important; }
+        .studio-share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       .controls-grid {
         display: grid;
@@ -1805,14 +1808,14 @@
 
           <!-- Waveform Stats Header -->
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0;max-width:100%;">
               <span id="ve-file-badge" style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.84rem;color:var(--txt);display:flex;align-items:center;gap:6px;">
-                <i class="fa-solid fa-wave-square" style="color:var(--a1);"></i> <span id="ve-filename-label">Default Studio Track</span>
+                <i class="fa-solid fa-wave-square" style="color:var(--a1);"></i> <span id="ve-filename-label" style="overflow-wrap:anywhere;">Default Studio Track</span>
               </span>
               <span id="ve-audio-meta-badge" class="badge-pill" style="margin:0;font-size:0.68rem;background:rgba(61,214,140,0.1);color:var(--ok);border:1px solid rgba(61,214,140,0.2);">Stereo · 44.1 kHz</span>
             </div>
 
-            <div style="display:flex;align-items:center;gap:12px;font-family:'Space Mono',monospace;font-size:0.85rem;">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-family:'Space Mono',monospace;font-size:0.85rem;">
               <span style="color:var(--txt);font-weight:700;"><span id="ve-time-current">00:00.00</span> / <span id="ve-time-total" style="color:var(--muted);">00:00.00</span></span>
               <span id="ve-selection-badge" style="font-size:0.75rem;padding:2px 8px;border-radius:6px;background:rgba(59,158,255,0.1);color:var(--a1);border:1px solid rgba(59,158,255,0.2);">Trim: 0.0s - 0.0s</span>
             </div>
@@ -1828,7 +1831,7 @@
 
           <!-- Transport Control Bar -->
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;max-width:100%;">
               <!-- Play / Pause -->
               <button id="ve-play-btn" onclick="veTogglePlay()" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 16px rgba(59,158,255,0.3);transition:all 0.18s;">
                 <i class="fa-solid fa-play" id="ve-play-icon"></i>
@@ -2917,7 +2920,7 @@
         <!-- ✅ Social Share Buttons -->
         <div style="margin-top:14px;">
           <div style="font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:8px;font-weight:600;letter-spacing:.04em;">SHARE THIS TOOL</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div class="studio-share-grid">
             <!-- WhatsApp -->
             <button onclick="shareWhatsApp()" title="Share on WhatsApp"
               style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid rgba(37,211,102,0.25);background:rgba(37,211,102,0.08);color:#25d366;cursor:pointer;transition:all .2s;font-size:.7rem;font-weight:700;font-family:'Syne',sans-serif;"

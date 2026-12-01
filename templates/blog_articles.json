@@ -94,13 +94,27 @@
   },
   {
     "slug": "free-vs-paid-tts-tools",
+    "updated": "1 December 2026",
     "title": "Free and Paid Text-to-Speech Tools: What to Compare",
     "description": "Compare TTS services by voice coverage, usage limits, privacy, rights, reliability, and support instead of marketing claims alone.",
     "intro": "A free browser tool and a paid speech service can serve different jobs. Compare them against the work you need to do: the languages required, how much audio you generate, whether you need an API, and what support or rights your project needs.",
     "sections": [
       {"heading": "Start with the workload", "paragraphs": ["For occasional drafts, a browser-based tool may be enough. A team producing regular content may need saved projects, batch processing, an API, service guarantees, or centralized billing. Write down the expected number of characters or audio minutes before comparing plans."], "bullets": []},
       {"heading": "Compare the details that affect your output", "paragraphs": ["Test the same paragraph in each service and listen for pronunciation and consistency. Check whether your languages and regional voices are supported, what output formats are offered, how rate limits work, and whether the tool handles the length of your scripts."], "bullets": ["Available languages and regional voice profiles.", "Character limits, quotas, and overage charges.", "Commercial-use terms and attribution requirements.", "Privacy, retention, and provider subprocessors.", "Availability, support, and API documentation."]},
+      {
+        "heading": "Listen to the same script in two voices",
+        "paragraphs": [
+          "Both MP3s were generated in the free VoicePro studio with US English, the default speed and pitch, and the same script. They give you a baseline to compare with an export from a paid trial.",
+          "Listen once without reading the script. Write down the arrival time, number of copies, and fee. If you miss a detail, try writing it as spoken words, such as “nine oh five in the morning” or “twelve dollars and fifty cents.” Change one item at a time and compare the next export."
+        ],
+        "transcript": "On Tuesday at 9:05 a.m., bring two copies of the access form. The fee is $12.50. Need help? Ask at the front desk.",
+        "audio_samples": [
+          {"label": "Aria, US English", "filename": "guide-compare-aria.mp3", "note": "Measured duration: 12.3 seconds."},
+          {"label": "Guy, US English", "filename": "guide-compare-guy.mp3", "note": "Measured duration: 11.7 seconds."}
+        ]
+      },
       {"heading": "Calculate total cost", "paragraphs": ["A plan's headline price may not include usage overages, storage, team seats, or the time required to edit poor output. Estimate a typical month using your real workload. Recheck current pricing directly with each provider because plans can change."], "bullets": []},
+      {"heading": "Budget for revisions", "paragraphs": ["A team shipping eight scripts of 2,500 characters each starts with 20,000 characters. If each script takes an initial generation and one full rerecording, plan for 40,000 characters before any extra previews. Some providers bill revisions or previews separately. Run a paid trial on one representative script and compare the total time needed to get usable audio."], "bullets": []},
       {"heading": "Choose based on evidence", "paragraphs": ["Create a short test that includes your real language, names, numbers, and punctuation. Keep the source text and generated audio, then compare quality and workflow fit. VoicePro's browser studio can be used to test a short sample without an account; check the live interface for current limits and options. No tool is automatically the best choice for every project."], "bullets": []}
     ],
     "tool_href": "/",
@@ -124,6 +138,7 @@
   },
   {
     "slug": "elearning-audio-workflow",
+    "updated": "1 December 2026",
     "title": "A Practical Text-to-Speech Workflow for E-Learning",
     "description": "Prepare lesson scripts, generate short narration sections, check terminology, and keep transcripts aligned with audio.",
     "intro": "A reliable lesson-audio workflow starts with the learning objective and the written lesson, not the voice setting. Write and review the text first, then generate narration in sections that learners can follow and revisit.",
@@ -131,6 +146,23 @@
       {"heading": "Write for a listener", "paragraphs": ["Use one main idea per paragraph, explain unfamiliar terms, and make transitions explicit. Replace visual-only instructions with descriptions that make sense when heard. Keep a written version of the lesson so learners can read, search, and review the same content."], "bullets": []},
       {"heading": "Generate in reviewable sections", "paragraphs": ["Split the script by topic or slide rather than creating one very long file. Generate a short sample first, then check the voice, pace, and pronunciation of course vocabulary. Save each file with a clear lesson and section name."], "bullets": []},
       {"heading": "Check terminology and numbers", "paragraphs": ["Listen for names, dates, formulas, abbreviations, and borrowed terms. If a term is read incorrectly, consider adding a pronunciation note to the script or providing the written definition alongside the audio. Ask a subject-matter reviewer to check the meaning, not only the sound."], "bullets": []},
+      {"heading": "Mini-lesson: find 25% of an amount", "paragraphs": ["Goal: explain why 25 percent is one quarter and calculate it for an amount divisible by four. The clips below use the same US English voice and default settings. Play the explanation, work through the example, and pause the last clip when asked so you can solve it before hearing the answer."], "bullets": []},
+      {
+        "heading": "Understand the idea",
+        "transcript": "A percent tells you how many parts out of one hundred. Think of a phone battery. At fifty percent, half of the full charge remains. At twenty-five percent, one quarter remains.",
+        "audio_samples": [{"label": "Listen to the concept", "filename": "guide-lesson-percent-concept.mp3"}]
+      },
+      {
+        "heading": "Work through an example",
+        "transcript": "Find twenty-five percent of twenty dollars. Twenty-five percent is one quarter, so divide twenty dollars into four equal parts. Each part is five dollars. That means twenty-five percent of twenty dollars is five dollars.",
+        "audio_samples": [{"label": "Listen to the worked example", "filename": "guide-lesson-percent-example.mp3"}]
+      },
+      {
+        "heading": "Try the calculation yourself",
+        "transcript": "Your turn. What is twenty-five percent of thirty-two dollars? Pause here and work it out. Divide thirty-two by four. Each part is eight dollars, so the answer is eight dollars.",
+        "audio_samples": [{"label": "Listen to the practice question and answer", "filename": "guide-lesson-percent-check.mp3"}],
+        "paragraphs": ["If a learner multiplies 32 by 4, ask them to draw four equal boxes and share 32 counters between them. The count in one box is 25 percent. When adapting this lesson, regenerate and replace only the clips whose wording changes. Keep the written calculation beside the player."]
+      },
       {"heading": "Keep audio and lesson text in sync", "paragraphs": ["When the lesson changes, update the transcript and regenerate only the affected sections. Keep a simple version record so instructors can identify which audio matches which lesson. Test the published player with keyboard navigation and on mobile before sharing the course."], "bullets": ["Offer the lesson text next to its audio.", "Use consistent filenames and volume across sections.", "Check the speech provider's rights and privacy terms before sharing course audio."]}
     ],
     "tool_href": "/",

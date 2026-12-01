@@ -26,6 +26,11 @@
     :root[data-theme="dark"]{color-scheme:dark;--bg:#080d17;--card:#111a29;--text:#e6edf8;--muted:#9eacc1;--line:#263247;--blue:#60a5fa;--violet:#a78bfa;--soft:#17233b}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 32px));margin:auto}
     header{border-bottom:1px solid var(--line);background:var(--bg)}.top{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}nav.links{display:flex;gap:18px;align-items:center;flex-wrap:wrap}main{padding:28px 0 60px}.crumbs{font-size:.9rem;color:var(--muted);margin:0 0 22px}.crumbs a{margin-right:6px}.article{max-width:760px;margin:auto}.eyebrow{color:var(--muted);font-size:.86rem}.article h1{font-size:clamp(2rem,5vw,3rem);line-height:1.14;letter-spacing:-.035em;margin:12px 0}.intro{font-size:1.12rem;color:var(--muted);margin:18px 0 32px}.article section{margin:30px 0}.article h2{font-size:1.4rem;line-height:1.3;margin:0 0 12px}.article p{margin:0 0 14px}.article ul{padding-left:24px}.article li{margin:8px 0}.cta,.related{padding:20px;border:1px solid var(--line);background:var(--card);border-radius:16px;margin:28px 0}.button{display:inline-block;padding:10px 15px;border-radius:10px;background:linear-gradient(120deg,var(--blue),var(--violet));color:white;font-weight:700}.related ul{margin-bottom:0}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.9rem}
+    .audio-sample{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+    .audio-sample figcaption{font-weight:700}
+    .audio-sample audio{display:block;width:100%;max-width:100%;margin:8px 0}
+    .audio-sample p{margin:8px 0 0}
+    .sample-transcript{margin:12px 0;padding-left:14px;border-left:3px solid var(--blue)}
     @media(max-width:560px){.top{padding:12px 0;align-items:flex-start;flex-direction:column}.links{gap:12px;font-size:.9rem}.intro{font-size:1.03rem}}
   </style>
 </head>
@@ -40,6 +45,19 @@
       {% for section in article.sections %}
       <section><h2>{{ section.heading }}</h2>
         {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        {% if section.transcript %}
+        <blockquote class="sample-transcript">{{ section.transcript }}</blockquote>
+        {% endif %}
+        {% for sample in section.audio_samples|default([]) %}
+        <figure class="audio-sample">
+          <figcaption>{{ sample.label }}</figcaption>
+          <audio controls preload="none" aria-label="{{ sample.label }}">
+            <source src="{{ url_for('speech_sample', filename=sample.filename) }}" type="audio/mpeg">
+            <a href="{{ url_for('speech_sample', filename=sample.filename) }}">Open the MP3 sample</a>
+          </audio>
+          {% if sample.note %}<p>{{ sample.note }}</p>{% endif %}
+        </figure>
+        {% endfor %}
         {% if section.bullets %}<ul>{% for bullet in section.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
       </section>
       {% endfor %}

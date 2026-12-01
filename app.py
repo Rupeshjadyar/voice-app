@@ -2849,7 +2849,7 @@ def blog_article(slug):
     if not article:
         return render_template('404.html'), 404
     canonical = f"https://www.texttoaudiomp3.site/blog/{slug}"
-    updated_article = {**article, 'updated': '19 November 2026'}
+    updated_article = {'updated': '19 November 2026', **article}
     related_articles = [
         _BLOG_BY_SLUG[related_slug]
         for related_slug in article.get('related', [])

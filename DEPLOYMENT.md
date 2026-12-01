@@ -34,8 +34,10 @@ The app enforces request and generated-audio response caps for Vercel's 4.5 MB f
 
 ## Search and AdSense
 
-All 104 locale tools remain available at `/tts/<slug>` and are listed in `/languages`. Only the three locale pages with authored examples and playable samples (Hindi India, Marathi India, and US English) are currently indexable and included in the XML sitemap; the remaining tool pages use `noindex, follow` until locale-specific editorial copy is reviewed. This keeps thin, near-template pages out of an AdSense review while preserving the tools for visitors.
+All 104 locale tools remain available at `/tts/<slug>` and are listed in `/languages`. Only the three locale pages with authored examples and playable samples (Hindi India, Marathi India, and US English) are currently indexable and included in the XML sitemap. The remaining tool pages use `noindex, follow` until locale-specific editorial copy is reviewed. This controls Search indexing. AdSense reviews the entire site.
 
 Their main copy is English, so the pages use `lang="en"` and do not claim to be translated `hreflang` versions. Add reviewed native-language copy and a useful locale-specific guide before making another page indexable.
 
-Confirm the publisher ID in `ads.txt` matches the AdSense account. Configure and verify the Google-certified consent message in AdSense **Privacy & messaging** before serving personalized ads where Google requires it. The old hand-written cookie banners were removed; they did not provide a certified Google/IAB consent signal. In Auto ads settings, keep ads away from playback and download controls. Request a site review after verifying the deployed pages.
+Confirm the publisher ID in `ads.txt` matches the AdSense account. Verify the European regulations message is published for this domain in AdSense **Privacy & messaging** before serving personalized ads to visitors in the EEA, UK, or Switzerland. VoicePro's optional first-party statistics prompt is independent of advertising consent.
+
+The About, Contact, Privacy, Cookies, Terms and Disclaimer pages omit the AdSense tag. If Auto ads are enabled, preview mobile placements in the account and exclude areas near the playback, generation and download controls. After release, verify that the free/paid comparison and e-learning guides can play their samples before requesting a site review.
