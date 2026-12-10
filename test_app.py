@@ -96,7 +96,8 @@ class VoiceProRoutesTest(unittest.TestCase):
 
     def test_ad_tag_is_limited_to_content_pages(self):
         ad_tag = b'googlesyndication.com/pagead/js/adsbygoogle.js'
-        for path in ('/about', '/contact', '/privacy', '/cookies', '/terms', '/disclaimer'):
+        for path in ('/about', '/contact', '/privacy', '/cookies', '/terms', '/disclaimer',
+                     '/blog', '/languages', '/audio-editor', '/tts/hindi-text-to-speech-india'):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -112,20 +113,27 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertEqual(directory.data.count(b'class="lang-card"'), len(_PSEO_MANIFEST))
         seo_titles = set()
         meta_descriptions = set()
+        exercise_count = 0
         for entry in _PSEO_MANIFEST:
             with self.subTest(slug=entry['slug']):
-                response = self.client.get(f"/tts/{entry['slug']}")
+                response = self.client.get(entry['url'])
+                studio_url = f"/?language={entry['code']}#app"
+                has_example = bool(_PSEO_LANGUAGE_DATA.get(entry['code'], {}).get('example'))
+                directory_url = entry['url'] if has_example else studio_url
+                self.assertIn(f'href="{directory_url}"'.encode(), directory.data)
+                if not has_example:
+                    self.assertEqual(response.status_code, 301)
+                    self.assertEqual(response.headers['Location'], studio_url)
+                    continue
+                exercise_count += 1
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(b'<html lang="en">', response.data)
                 self.assertIn(f"canonical\" href=\"https://www.texttoaudiomp3.site{entry['url']}\"".encode(), response.data)
                 self.assertIn(f"/?language={entry['code']}#app".encode(), response.data)
                 self.assertIn(b'id="locale-tts-form"', response.data)
                 self.assertIn(b'name="twitter:description"', response.data)
-                has_ads = b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' in response.data
-                self.assertEqual(has_ads, entry['code'] in {'hi-IN', 'mr-IN', 'en-US'})
-                indexable = bool(_PSEO_LANGUAGE_DATA.get(entry['code'], {}).get('example'))
-                robots = b'<meta name="robots" content="index, follow, max-image-preview:large">' if indexable else b'<meta name="robots" content="noindex, follow">'
-                self.assertIn(robots, response.data)
+                self.assertNotIn(b'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', response.data)
+                self.assertIn(b'<meta name="robots" content="index, follow, max-image-preview:large">', response.data)
                 self.assertNotIn(b'hreflang=', response.data)
                 self.assertNotIn(b'aggregateRating', response.data)
                 self.assertNotIn(b'royalty-free', response.data)
@@ -142,8 +150,8 @@ class VoiceProRoutesTest(unittest.TestCase):
                 application_schema = json.loads(schema_scripts[0].decode('utf-8'))
                 self.assertEqual(application_schema['@type'], 'SoftwareApplication')
                 self.assertEqual(application_schema['offers']['price'], '0')
-        self.assertEqual(len(seo_titles), len(_PSEO_MANIFEST))
-        self.assertEqual(len(meta_descriptions), len(_PSEO_MANIFEST))
+        self.assertEqual(len(seo_titles), exercise_count)
+        self.assertEqual(len(meta_descriptions), exercise_count)
         legacy_index = self.client.get('/tts/', follow_redirects=False)
         self.assertEqual(legacy_index.status_code, 301)
         self.assertEqual(legacy_index.headers['Location'], '/languages')
@@ -172,20 +180,21 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertFalse(any('/voice-cloning' in loc or '/blog.html' in loc for loc in locs))
 
     def test_locale_examples_are_playable_files(self):
-        examples = (
-            ('hindi-text-to-speech-india', 'hi-in-voicepro.mp3'),
-            ('marathi-text-to-speech-india', 'mr-in-voicepro.mp3'),
-            ('english-text-to-speech-usa', 'en-us-voicepro.mp3'),
-        )
-        for slug, filename in examples:
-            with self.subTest(locale=slug):
-                page = self.client.get(f'/tts/{slug}')
+        for entry in _PSEO_MANIFEST:
+            example = _PSEO_LANGUAGE_DATA[entry['code']].get('example')
+            if not example:
+                continue
+            with self.subTest(locale=entry['code']):
+                page = self.client.get(entry['url'])
                 self.assertEqual(page.status_code, 200)
-                self.assertIn(f'src="/samples/{filename}"'.encode(), page.data)
-                with self.client.get(f'/samples/{filename}') as audio:
-                    self.assertEqual(audio.status_code, 200)
-                    self.assertEqual(audio.mimetype, 'audio/mpeg')
-                    self.assertGreater(len(audio.data), 2000)
+                self.assertIn(b'Use edited text', page.data)
+                self.assertIn(example['edit']['script'].encode(), page.data)
+                for filename in (example['audio'], example['edit']['audio']):
+                    self.assertIn(f'src="/samples/{filename}"'.encode(), page.data)
+                    with self.client.get(f'/samples/{filename}') as audio:
+                        self.assertEqual(audio.status_code, 200)
+                        self.assertEqual(audio.mimetype, 'audio/mpeg')
+                        self.assertGreater(len(audio.data), 2000)
 
     def test_xml_sitemap_is_not_a_visible_footer_link(self):
         for path in ('/languages', '/tts/hindi-text-to-speech-india'):

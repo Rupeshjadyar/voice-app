@@ -5,9 +5,21 @@
     "sample": "यात्रियों से अनुरोध है कि वे पीली रेखा के पीछे खड़े रहें। अगली ट्रेन शाम पाँच बजकर बीस मिनट पर प्लेटफ़ॉर्म दो से रवाना होगी।",
     "example": {
       "title": "Hindi station announcement",
-      "tip": "For an announcement, compare “5:20” with “पाँच बजकर बीस मिनट” and listen for a clean pause between the two sentences. Spell out the platform number when the announcement must be understood over background noise.",
+      "tip": "The edit gives the departure time its own sentence. Listen once without looking at the transcript, then write down the time and platform you heard.",
       "guide": "/blog/hindi-text-to-speech-guide",
-      "audio": "hi-in-voicepro.mp3"
+      "audio": "hi-in-voicepro.mp3",
+      "intro": "Compare two Hindi railway announcements and learn how to make the departure time and platform easier to catch.",
+      "guide_label": "Read the Hindi script and pronunciation guide",
+      "edit": {
+        "title": "Time in a separate sentence",
+        "script": "कृपया पीली रेखा के पीछे खड़े रहें। अगली ट्रेन प्लेटफ़ॉर्म नंबर दो से रवाना होगी। समय है शाम पाँच बजकर बीस मिनट।",
+        "audio": "hi-in-announcement-edit.mp3"
+      },
+      "checks": [
+        "Check your notes. Both scripts say platform two and 5:20 in the evening. If either is hard to catch, test a slower voice before changing the wording again.",
+        "Keep the same Hindi (India) voice and regenerate both versions. This lets you compare the wording separately from the sound of a different voice.",
+        "For a new timetable, write the time as it should be spoken. Test “5:20” against “शाम पाँच बजकर बीस मिनट” with the voice you plan to publish."
+      ]
     }
   },
   "mr-IN": {
@@ -16,9 +28,21 @@
     "sample": "नमस्कार, ग्रंथालय आज संध्याकाळी सहा वाजता बंद होईल. पुस्तकं परत करण्यासाठी मुख्य प्रवेशद्वाराजवळचा खोका वापरा.",
     "example": {
       "title": "Marathi library reminder",
-      "tip": "Compare how two voices read “ग्रंथालय” and “प्रवेशद्वाराजवळचा”. Keep the closing time in the first sentence and the return instructions in the second so both are easy to catch.",
+      "tip": "The edit uses “मुख्य दाराजवळचा” in place of “मुख्य प्रवेशद्वाराजवळचा”. Both point the listener to the box by the main entrance.",
       "guide": "/blog/marathi-text-to-speech-guide",
-      "audio": "mr-in-voicepro.mp3"
+      "audio": "mr-in-voicepro.mp3",
+      "intro": "Listen to a Marathi library reminder and compare how a shorter direction changes an announcement for visitors.",
+      "guide_label": "Read the Marathi script and listening guide",
+      "edit": {
+        "title": "Shorter return directions",
+        "script": "नमस्कार. आज ग्रंथालय संध्याकाळी सहा वाजता बंद होईल. पुस्तकं परत करण्यासाठी मुख्य दाराजवळचा खोका वापरा.",
+        "audio": "mr-in-announcement-edit.mp3"
+      },
+      "checks": [
+        "Listen for “ग्रंथालय” and “संध्याकाळी सहा वाजता”. A listener should be able to identify what is closing and at what time after one play.",
+        "Ask a Marathi speaker which wording they would use in their library. If a particular entrance has an official name, put that name in the script and test it separately.",
+        "Reuse the selected Marathi (India) voice when testing a new return location so you can hear the effect of the edit without changing multiple settings."
+      ]
     }
   },
   "gu-IN": {
@@ -87,9 +111,21 @@
     "sample": "Welcome to Cedar Street Museum. The photography exhibit opens at ten thirty a.m. Please take the elevator to the second floor.",
     "example": {
       "title": "US English museum welcome",
-      "tip": "Listen for the building name and opening time. Try changing “ten thirty a.m.” to “10:30 AM” and compare the pauses. If visitors need to follow the directions once, keep the floor number in a separate sentence.",
+      "tip": "One version says when the exhibit opens before giving directions. The edit puts the destination first so a visitor can act on the instruction sooner.",
       "guide": "/blog/convert-text-to-mp3-free",
-      "audio": "en-us-voicepro.mp3"
+      "audio": "en-us-voicepro.mp3",
+      "intro": "Compare two US English museum announcements. Practice placing a direction and an opening time where listeners can remember them.",
+      "guide_label": "Read the text-to-MP3 tutorial",
+      "edit": {
+        "title": "Directions before opening time",
+        "script": "Welcome to Cedar Street Museum. Go to the second floor for the photography exhibit. It opens at ten thirty this morning.",
+        "audio": "en-us-announcement-edit.mp3"
+      },
+      "checks": [
+        "After one play, recall the floor and the opening time. Both are second floor and 10:30 a.m. Choose the ordering that best suits where the announcement is played.",
+        "Replace “ten thirty this morning” with “10:30 AM” and generate again in the same voice. Check whether the time sounds clear on a phone speaker.",
+        "If the directions must mention an elevator, keep that detail from the original. A shorter script is useful only if it still tells visitors what they need to do."
+      ]
     }
   },
   "en-GB": {

@@ -34,10 +34,10 @@ The app enforces request and generated-audio response caps for Vercel's 4.5 MB f
 
 ## Search and AdSense
 
-All 104 locale tools remain available at `/tts/<slug>` and are listed in `/languages`. Only the three locale pages with authored examples and playable samples (Hindi India, Marathi India, and US English) are currently indexable and included in the XML sitemap. The remaining tool pages use `noindex, follow` until locale-specific editorial copy is reviewed. This controls Search indexing. AdSense reviews the entire site.
+The language directory links to all 104 configured locales. Hindi India, Marathi India and US English have standalone exercises with original and edited scripts, playable audio, and listening checks. The other former locale pages redirect to the full studio with the corresponding locale selected. Only standalone exercises appear as locale URLs in the XML sitemap.
 
 Their main copy is English, so the pages use `lang="en"` and do not claim to be translated `hreflang` versions. Add reviewed native-language copy and a useful locale-specific guide before making another page indexable.
 
 Confirm the publisher ID in `ads.txt` matches the AdSense account. Verify the European regulations message is published for this domain in AdSense **Privacy & messaging** before serving personalized ads to visitors in the EEA, UK, or Switzerland. VoicePro's optional first-party statistics prompt is independent of advertising consent.
 
-The About, Contact, Privacy, Cookies, Terms and Disclaimer pages omit the AdSense tag. If Auto ads are enabled, preview mobile placements in the account and exclude areas near the playback, generation and download controls. After release, verify that the free/paid comparison and e-learning guides can play their samples before requesting a site review.
+The homepage and guide articles include the AdSense tag. The guide and language directories, locale exercises, audio editor, and legal and support pages omit it. If Auto ads are enabled, preview mobile placements in the account and exclude areas near the playback, generation and download controls. After release, verify that the free/paid comparison and e-learning guides can play their samples before requesting a site review.

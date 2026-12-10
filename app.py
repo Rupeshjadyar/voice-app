@@ -2923,16 +2923,17 @@ def tts_lang_page(slug):
     if not entry:
         return render_template('404.html'), 404
     language_data = _PSEO_LANGUAGE_DATA.get(entry['code'], {})
+    locale = entry['code']
+    example = language_data.get('example')
+    studio_url = url_for('home', language=locale, _anchor='app')
+    if not example:
+        return redirect(studio_url, code=301)
+
     voice_names = sorted({
         voice_name for (language_code, _voice_type), voice_name in VOICE_MAPPING.items()
-        if language_code == entry['code']
+        if language_code == locale
     })
     native_name = language_data.get('native_name') or entry['lang']
-    # Only pages with authored, locale-specific examples are eligible for search
-    # indexing. The remaining locale tools stay public and usable, but are kept
-    # out of the index until they have enough original editorial content.
-    indexable = bool(language_data.get('example'))
-    locale = entry['code']
     language_part = locale.split('-')[0].lower()
     rtl_languages = {'ar', 'fa', 'he', 'ps', 'ur'}
     if language_part == 'ja':
@@ -2957,18 +2958,11 @@ def tts_lang_page(slug):
         f"For a clear pronunciation check, enter text in the native {writing_system} writing system and review names, abbreviations, numbers, and punctuation in the audio."
     )
     canonical = f"https://www.texttoaudiomp3.site{entry['url']}"
-    description = (
-        f"Create spoken audio from {entry['lang']} text for {entry['country']}. "
-        f"Check the current voice options for {locale}, then open the studio with this locale selected."
-    )
+    description = example['intro']
     related = [
         item for item in _PSEO_MANIFEST
-        if item['code'] != locale and item['code'].split('-')[0].lower() == language_part
+        if item['code'] != locale and _PSEO_LANGUAGE_DATA.get(item['code'], {}).get('example')
     ]
-    related.extend(
-        item for item in _PSEO_MANIFEST
-        if item['code'] != locale and item['country'] == entry['country'] and item not in related
-    )
     schema = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
@@ -2998,24 +2992,28 @@ def tts_lang_page(slug):
     return render_template(
         'tts_language_page.html', entry=entry, native_name=native_name,
         flag=language_data.get('flag', '🌐'), sample=language_data.get('sample'),
-        example=language_data.get('example'),
+        example=example, studio_url=studio_url,
         writing_system=writing_system, text_direction=text_direction, writing_tip=writing_tip,
         voice_names=voice_names, related=related[:6],
         canonical=canonical, page_title=f"{entry['lang']} Text to Speech for {entry['country']} | VoicePro",
         meta_description=description, schema=schema, breadcrumb_schema=breadcrumb_schema,
-        indexable=indexable,
     )
 
 
 @app.route('/languages')
 def language_directory():
-    languages = [
-        {**entry, **{
-            "native_name": _PSEO_LANGUAGE_DATA.get(entry.get('code'), {}).get('native_name', entry.get('lang', '')),
-            "flag": _PSEO_LANGUAGE_DATA.get(entry.get('code'), {}).get('flag', '🌐'),
-        }}
-        for entry in _PSEO_MANIFEST
-    ]
+    languages = []
+    for entry in _PSEO_MANIFEST:
+        code = entry['code']
+        data = _PSEO_LANGUAGE_DATA.get(code, {})
+        has_example = bool(data.get('example'))
+        languages.append({
+            **entry,
+            'native_name': data.get('native_name', entry['lang']),
+            'flag': data.get('flag', '🌐'),
+            'has_example': has_example,
+            'href': entry['url'] if has_example else url_for('home', language=code, _anchor='app'),
+        })
     return render_template('languages.html', languages=languages)
 
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ meta_description }}">
-  <meta name="robots" content="{{ 'index, follow, max-image-preview:large' if indexable else 'noindex, follow' }}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="{{ canonical }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ page_title }}">
@@ -22,7 +22,6 @@
   <meta name="theme-color" content="#080d17">
   <link rel="icon" type="image/png" href="/favicon.png">
   <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light')}catch(_){document.documentElement.setAttribute('data-theme','light')}})();</script>
-  {% if example %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707682105347147" crossorigin="anonymous"></script>{% endif %}
   {% include "partials/audio_download.html" %}
   <script type="application/ld+json">{{ schema|tojson }}</script>
   <script type="application/ld+json">{{ breadcrumb_schema|tojson }}</script>
@@ -42,7 +41,8 @@
     main{padding:30px 0 58px}.crumbs{font-size:.86rem;color:var(--muted);margin:4px 0 20px}.crumbs a{margin-right:7px}.hero,.panel,.fact{border:1px solid var(--line);background:var(--card);border-radius:20px}.hero{padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center}.eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.hero h1{font:800 clamp(2rem,5vw,3.1rem)/1.12 Syne,sans-serif;letter-spacing:-.04em;margin:9px 0 14px}.hero p{max-width:680px;color:var(--muted);margin:0}.flag{font-size:clamp(3rem,8vw,5rem);background:var(--soft);border-radius:22px;padding:18px}
     .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 26px}.fact{padding:18px}.fact small{display:block;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}.fact strong{display:block;margin-top:4px;font-size:1.08rem;overflow-wrap:anywhere}
     .panel{padding:clamp(20px,4vw,32px);margin:16px 0}.panel h2{font:700 1.35rem Syne,sans-serif;margin:0 0 12px}.panel p{color:var(--muted);margin:8px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:var(--soft);border-radius:14px;padding:16px}.step b{display:block;margin-bottom:6px}.sample{font-size:1.12rem;padding:16px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;overflow-wrap:anywhere}.faq details{padding:13px 0;border-top:1px solid var(--line)}.faq summary{font-weight:700;cursor:pointer}.faq p{margin-bottom:2px}.related{display:flex;flex-wrap:wrap;gap:9px}.chip{border:1px solid var(--line);padding:8px 12px;border-radius:999px;background:var(--bg)}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.88rem}
-    @media(max-width:680px){.hero{grid-template-columns:1fr}.flag{display:none}.facts,.steps{grid-template-columns:1fr}.top{height:auto;min-height:62px}.links{gap:10px;font-size:.88rem}.links .button{padding:9px 11px}}
+    .example-versions{grid-template-columns:repeat(2,minmax(0,1fr))}.sample{margin:8px 0 12px}.example-versions audio{display:block;width:100%;margin:12px 0}.load-script{font:inherit;color:var(--blue);cursor:pointer}
+    @media(max-width:680px){.hero{grid-template-columns:1fr}.flag{display:none}.facts,.steps,.example-versions{grid-template-columns:1fr}.top{height:auto;min-height:62px}.links{gap:10px;font-size:.88rem}.links .button{padding:9px 11px}}
   </style>
 </head>
 <body>
@@ -50,7 +50,7 @@
   <main class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/languages">Languages</a> / {{ entry.lang }} ({{ entry.code }})</nav>
     <section class="hero">
-      <div><div class="eyebrow">Text to speech · {{ entry.code }}</div><h1>{{ entry.lang }} text to speech for {{ entry.country }}</h1><p>Generate an MP3 with the {{ entry.code }} voice selector. Open the full studio for WAV, speaking controls, and longer scripts.</p><p style="margin-top:20px"><a class="button" href="/?language={{ entry.code }}#app">Open full {{ entry.lang }} studio</a></p></div>
+      <div><div class="eyebrow">Text to speech · {{ entry.code }}</div><h1>{{ entry.lang }} text to speech for {{ entry.country }}</h1><p>{{ example.intro }}</p><p style="margin-top:20px"><a class="button" href="{{ studio_url }}">Open full {{ entry.lang }} studio</a> · <a href="#audio-example">Listen to the exercise</a></p></div>
       <div class="flag" aria-hidden="true">{{ flag }}</div>
     </section>
     <section class="facts" aria-label="Language details">
@@ -76,15 +76,29 @@
         <audio id="locale-tts-audio" controls preload="none" hidden style="width:100%;margin-top:12px"></audio>
       </form>
     </section>
-    {% if example %}
     <section class="panel" id="audio-example">
       <h2>{{ example.title }}</h2>
-      <blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ sample }}</blockquote>
-      <audio controls preload="none" aria-label="{{ example.title }} sample" src="{{ url_for('speech_sample', filename=example.audio) }}" style="width:100%;margin:12px 0"></audio>
+      <div class="steps example-versions">
+        <div class="step">
+          <b>Original wording</b>
+          <blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ sample }}</blockquote>
+          <audio controls preload="none" aria-label="{{ example.title }} original wording" src="{{ url_for('speech_sample', filename=example.audio) }}"></audio>
+          <button class="chip load-script" type="button" data-script="{{ sample }}">Use original text</button>
+        </div>
+        <div class="step">
+          <b>{{ example.edit.title }}</b>
+          <blockquote class="sample" lang="{{ entry.code }}" dir="auto">{{ example.edit.script }}</blockquote>
+          {% if example.edit.audio %}
+          <audio controls preload="none" aria-label="{{ example.title }} edited wording" src="{{ url_for('speech_sample', filename=example.edit.audio) }}"></audio>
+          {% endif %}
+          <button class="chip load-script" type="button" data-script="{{ example.edit.script }}">Use edited text</button>
+        </div>
+      </div>
+      <h3>What to listen for</h3>
       <p>{{ example.tip }}</p>
-      <p><a href="{{ example.guide }}">Read the practice guide</a></p>
+      <ol>{% for check in example.checks %}<li>{{ check }}</li>{% endfor %}</ol>
+      <p><a href="{{ example.guide }}">{{ example.guide_label }}</a></p>
     </section>
-    {% endif %}
     <section class="panel">
       <h2>Voice and pronunciation</h2>
       <p>{{ writing_tip }}</p>
@@ -107,6 +121,13 @@
       const status = document.getElementById('locale-tts-status');
       const audio = document.getElementById('locale-tts-audio');
       const download = document.getElementById('locale-tts-download');
+      document.querySelectorAll('.load-script').forEach((button) => {
+        button.addEventListener('click', () => {
+          text.value = button.dataset.script;
+          status.textContent = 'Example loaded. Choose a voice and generate the MP3.';
+          text.focus();
+        });
+      });
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (submit.disabled) return;
