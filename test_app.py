@@ -39,6 +39,9 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         verification = b'<meta name="0d11889161c5440e9910426804f07eb971ca1819" content="0d11889161c5440e9910426804f07eb971ca1819">'
         self.assertIn(verification, response.data)
+        self.assertIn(b'burdensome-border.com/b/XXV-sqd.G', response.data)
+        self.assertIn(b'burdensome-border.com/bIXVVjsDd.GDli0uYoWucj', response.data)
+        self.assertEqual(response.data.count(b'https://idolizedoffice.com/wv6cGS'), 2)
         self.assertIn(b'id="site-mobile-menu"', response.data)
         self.assertIn(b'aria-controls="site-mobile-menu"', response.data)
         self.assertIn(b'id="studio-guide"', response.data)
