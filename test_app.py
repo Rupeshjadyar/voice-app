@@ -37,6 +37,8 @@ class VoiceProRoutesTest(unittest.TestCase):
     def test_mobile_and_voice_navigation_targets_exist(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
+        verification = b'<meta name="0d11889161c5440e9910426804f07eb971ca1819" content="0d11889161c5440e9910426804f07eb971ca1819">'
+        self.assertIn(verification, response.data)
         self.assertIn(b'id="site-mobile-menu"', response.data)
         self.assertIn(b'aria-controls="site-mobile-menu"', response.data)
         self.assertIn(b'id="studio-guide"', response.data)
