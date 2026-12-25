@@ -40,4 +40,16 @@ Their main copy is English, so the pages use `lang="en"` and do not claim to be 
 
 Confirm the publisher ID in `ads.txt` matches the AdSense account. Verify the European regulations message is published for this domain in AdSense **Privacy & messaging** before serving personalized ads to visitors in the EEA, UK, or Switzerland. VoicePro's optional first-party statistics prompt is independent of advertising consent.
 
-The homepage and guide articles include the AdSense tag. The guide and language directories, locale exercises, audio editor, and legal and support pages omit it. If Auto ads are enabled, preview mobile placements in the account and exclude areas near the playback, generation and download controls. After release, verify that the free/paid comparison and e-learning guides can play their samples before requesting a site review.
+The homepage and guide articles include the AdSense tag. The guide and language directories, locale exercises, audio editor, and legal and support pages omit it. If Auto ads are enabled, preview mobile placements in the account and exclude areas near the playback, generation and download controls. After release, verify that the listening comparison and e-learning guides can play their samples before requesting a site review.
+
+## Voice Library regression checks
+
+Run these checks from the repository root with Python dependencies installed. For the browser check, run the local app on port 5000, install Chrome and make playwright-core available to Node. Use a local environment without production counters. The browser check sends short public test phrases to the configured speech provider. It blocks third-party ad and measurement scripts.
+
+```powershell
+python -m unittest -q test_app
+python test_voice_rules.py
+npm install --prefix scratch/browser-tests --no-save playwright-core
+$env:NODE_PATH = (Resolve-Path 'scratch/browser-tests/node_modules').Path
+node tests/voice_library.cjs http://127.0.0.1:5000
+```

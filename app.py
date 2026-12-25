@@ -829,7 +829,41 @@ SAMPLE_TEXTS = {
     'he': "שלום! ברוכים הבאים למחולל הקול הטבעي שלנו.",
     'fa': "سلام! به تولیدکننده صدای طبیعی هوش مصنوعی ما خوش آمدید.",
     'sw': "Habari! Karibu kwenye jenereta yetu ya sauti asilia.",
-    'af': "Hallo! Welkom by ons natuurlike stemopwekker."
+    'af': "Hallo! Welkom by ons natuurlike stemopwekker.",
+    'am': "ሰላም! ይህ የድምፅ ናሙና ነው።",
+    'az': "Salam! Bu səs nümunəsinə qulaq asın.",
+    'bs': "Zdravo! Poslušajte ovaj primjer glasa.",
+    'ca': "Hola! Escolta aquesta mostra de veu.",
+    'cy': "Helo! Dyma enghraifft o'r llais.",
+    'et': "Tere! Kuula seda häälenäidist.",
+    'eu': "Kaixo! Entzun ahots lagin hau.",
+    'ga': "Dia duit! Seo sampla den ghuth.",
+    'gl': "Ola! Escoita esta mostra de voz.",
+    'ha': "Sannu! Saurari wannan samfurin murya.",
+    'hy': "Բարև։ Լսեք այս ձայնի օրինակը։",
+    'is': "Halló! Hlustaðu á þetta raddsýnishorn.",
+    'jv': "Sugeng enjing. Menika tuladha swanten.",
+    'ka': "გამარჯობა! მოუსმინეთ ხმის ნიმუშს.",
+    'kk': "Сәлеметсіз бе! Бұл дауыс үлгісін тыңдаңыз.",
+    'km': "សួស្តី! នេះជាគំរូសំឡេង។",
+    'ky': "Саламатсызбы! Бул үндүн үлгүсүн угуңуз.",
+    'lo': "ສະບາຍດີ! ນີ້ແມ່ນຕົວຢ່າງສຽງ.",
+    'lt': "Sveiki! Paklausykite šio balso pavyzdžio.",
+    'lv': "Labdien! Noklausieties šo balss paraugu.",
+    'mk': "Здраво! Слушнете го овој пример на глас.",
+    'mn': "Сайн байна уу? Энэ дуу хоолойн жишээг сонсоорой.",
+    'mt': "Bonġu! Isma’ dan il-kampjun tal-vuċi.",
+    'my': "မင်္ဂလာပါ။ ဒါက အသံနမူနာပါ။",
+    'or': "ନମସ୍କାର! ଏହା ଏକ ସ୍ୱରର ନମୁନା।",
+    'ps': "سلام! دا د غږ یوه بېلګه ده.",
+    'sl': "Pozdravljeni! Poslušajte ta vzorec glasu.",
+    'so': "Salaan! Dhegeyso tusaalahan codka.",
+    'sq': "Përshëndetje! Dëgjoni këtë shembull zëri.",
+    'sr': "Здраво! Послушајте овај пример гласа.",
+    'tk': "Salam! Bu ses nusgasyny diňläň.",
+    'uz': "Salom! Ushbu ovoz namunasini tinglang.",
+    'yo': "Ẹ káàbọ̀! Ẹ tẹ́tí sí àpẹẹrẹ ohùn yìí.",
+    'zu': "Sawubona! Lalela lesi sibonelo sezwi.",
 }
 DEFAULT_SAMPLE = "Hello! This is a voice preview. Enjoy!"
 
@@ -979,6 +1013,14 @@ def get_voice(lang: str, voice_type: str) -> str:
     return 'en-US-GuyNeural' if gender == 'male' else 'en-US-AriaNeural'
 
 
+# The editor and API share these hints. Avoid common Hindi words such as होता.
+MARATHI_HINTS = (
+    "आहे आहेत नाही नाहीत झाला झाली झाले केला केली केले म्हणून आणि काय कसा कशी कसे "
+    "करणे मराठी माझे माझा माझी आम्ही तुम्ही तुमचे खूप चांगला चांगली चांगले "
+    "आहोत आहेस मला आम्हाला वाजता सकाळी बुधवारी शुक्रवारी उद्या"
+).split()
+
+
 def detect_text_language(text: str) -> str:
     """
     Intelligently detects language from input text using unicode ranges and vocabulary patterns.
@@ -991,8 +1033,8 @@ def detect_text_language(text: str) -> str:
     # 1. Indic scripts
     # Devanagari (Hindi / Marathi / Nepali)
     if re.search(r'[\u0900-\u097F]', text):
-        # Unique Marathi character: ळ (\u0933) or distinctive Marathi vocabulary
-        if 'ळ' in text or re.search(r'(?:^|\W)(आहे|नाही|झाला|झाली|झाले|केला|केली|केले|म्हणून|आणि|काय|कसा|कशी|कसे|करणे|मराठी|महाराष्ट्र|माझे|माझा|माझी|आम्ही|तुम्ही|होते|होता|होती|खूप|चांगला|चांगली|चांगले)(?:\W|$)', text):
+        tokens = re.findall(r'[\u0900-\u0963\u0970-\u097F]+', text)
+        if 'ळ' in text or any(word in MARATHI_HINTS for word in tokens):
             return 'mr-IN'
         return 'hi-IN'
     # Bengali / Assamese
@@ -1456,10 +1498,20 @@ def _record_generation(lang):
         _record_generation_locally(today_date, lang)
 
 
+# Source the display names from the same resolver as preview and generation.
+STUDIO_MODELS = {
+    code: [get_voice(code, f'{gender}-{slot}')
+           for gender in ('female', 'male') for slot in range(1, 6)]
+    for code in COMPLETE_VOICE_CATALOG
+}
+
+
 @app.route('/')
 def home():
     stats = get_live_site_stats()
-    return render_template('index.html', total=stats['total'], today=stats['today'])
+    return render_template('index.html', total=stats['total'], today=stats['today'],
+                           studio_models=STUDIO_MODELS, marathi_hints=MARATHI_HINTS,
+                           library_view=request.args.get('view') == 'voices')
 
 
 @app.route('/stats')
@@ -1896,7 +1948,7 @@ def generate():
         # Smart language auto-alignment: ONLY if the user left the dropdown at default 'en-US'
         # and entered non-Latin script (Devanagari, Arabic, Cyrillic, CJK, etc.)
         # NEVER override a user's intentional language choice (e.g. hi-IN, mr-IN, es-ES, fr-FR)
-        if lang == 'en-US':
+        if lang == 'en-US' and request.form.get('language_selected') != 'true':
             detected_lang = detect_text_language(text)
             if detected_lang and detected_lang != 'en-US':
                 is_non_latin = any(ord(c) > 0x0600 for c in text if c.isalpha())

@@ -82,6 +82,48 @@ class VoiceProRoutesTest(unittest.TestCase):
                         self.assertEqual(audio.mimetype, 'audio/mpeg')
                         self.assertEqual(len(audio.data), 64)
 
+    def test_voice_library_has_its_own_heading_and_no_ad_script(self):
+        page = self.client.get('/?view=voices')
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertIn('<title>Voice Library | VoicePro</title>', html)
+        self.assertIn('<h1>Voice Library</h1>', html.split('</main>')[0])
+        self.assertNotIn('adsbygoogle.js', html)
+        self.assertNotIn("navTo('home')", html)
+        self.assertNotIn("n$('main-content')", html)
+
+    def test_localized_previews_and_top_ten_models(self):
+        for lang in app_module.SUPPORTED_TTS_LANGUAGES:
+            with self.subTest(locale=lang):
+                self.assertTrue(app_module.SAMPLE_TEXTS.get(lang) or
+                                app_module.SAMPLE_TEXTS.get(lang.split('-')[0]))
+                expected = [app_module.get_voice(lang, f'{gender}-{slot}')
+                            for gender in ('female', 'male') for slot in range(1, 6)]
+                self.assertEqual(app_module.STUDIO_MODELS[lang], expected)
+
+    def test_voice_library_preset_settings_pass_api_validation(self):
+        html = self.client.get('/').get_data(as_text=True)
+        presets = html.split('voices: [', 1)[1].split('],', 1)[0]
+        entries = re.findall(
+            r"id:\s*'([^']+)'[^\n]+?rate:\s*([\d.]+),\s*pitch:\s*([+-]?\d+),\s*style:\s*'([^']+)'",
+            presets)
+        self.assertEqual(len(entries), 122)
+        self.assertEqual(len(set(row[0] for row in entries)), len(entries))
+        for voice, rate, pitch, style in entries:
+            with self.subTest(voice=voice):
+                app_module.validate_tts_options('hi-IN', voice, rate, pitch, 100, style)
+
+    def test_marathi_and_hindi_share_a_script(self):
+        for text, expected in [
+            ('पालकांची बैठक बुधवारी सकाळी दहा वाजता आहे.', 'mr-IN'),
+            ('तुमचे नाव काय आहे?', 'mr-IN'),
+            ('आज घर बंद आहे।', 'mr-IN'),
+            ('यह कमरा हर सुबह खाली होता है।', 'hi-IN'),
+            ('आवाज़ अच्छी होती है।', 'hi-IN'),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(app_module.detect_text_language(text), expected)
+
     def test_homepage_keeps_visitor_counts_in_private_dashboard(self):
         home = self.client.get('/')
         self.assertEqual(home.status_code, 200)

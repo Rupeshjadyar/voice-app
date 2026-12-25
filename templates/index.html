@@ -23,16 +23,18 @@
       });
     </script>
 
+    {% if not library_view %}
     <!-- ✅ GOOGLE ADSENSE -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707682105347147"
       crossorigin="anonymous"></script>
 
+    {% endif %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Free Text to Speech Online | MP3 &amp; WAV Voice Generator | VoicePro</title>
+    <title>{% if library_view %}Voice Library | VoicePro{% else %}Free Text to Speech Online | MP3 &amp; WAV Voice Generator | VoicePro{% endif %}</title>
 
-    <meta name="description" content="Create text-to-speech audio with 104 language and locale options. Compare spoken examples, import text, generate long scripts in parts, and download MP3 or WAV.">
+    <meta name="description" content="{% if library_view %}Search voice presets by name, language or style. Listen to a preview and bring the selected voice to the studio.{% else %}Create text-to-speech audio with 104 language and locale options. Compare spoken examples, import text, generate long scripts in parts, and download MP3 or WAV.{% endif %}">
 
     <!-- HilltopAds website ownership verification -->
     <meta name="0d11889161c5440e9910426804f07eb971ca1819" content="0d11889161c5440e9910426804f07eb971ca1819">
@@ -842,6 +844,25 @@
         margin-bottom: 8px;
       }
 
+      .voice-library-categories button {
+        border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--txt2);
+        padding:9px 14px; font-family:inherit; font-size:.84rem; font-weight:600; cursor:pointer;
+      }
+      .voice-library-categories button[aria-pressed="true"] {
+        color:var(--a1); border-color:var(--a1); background:rgba(59,158,255,.12);
+      }
+      .voice-results-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; color:var(--txt2); font-size:.9rem }
+      .voice-results-bar button { background:none; color:var(--a1); border:0; font:inherit; text-decoration:underline; cursor:pointer; flex-shrink:0; padding:8px 0 }
+      .voice-library-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr)); gap:14px; overflow-wrap:anywhere }
+      #voice-category { display:none }
+      @media (max-width:640px) {
+        #app .voice-library-categories { display:none !important }
+        #voice-category { display:block; width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--txt); font:inherit }
+        #app .voice-library-toolbar { margin-bottom:8px !important }
+        #app .voice-library-search input, #app .voice-library-language select { font-size:1rem !important; min-height:42px }
+      }
+      .voice-library-toolbar :focus-visible { outline:2px solid var(--a1) !important; outline-offset:2px }
+
       .statc {
         background: var(--card);
         border: 1px solid var(--border);
@@ -1523,6 +1544,14 @@
 
     <!-- MAIN APP -->
     <main id="app" style="flex:1;padding-top:0;padding-bottom:0;">
+      {% if library_view %}
+      <section style="max-width:880px;margin:auto;padding:32px 18px;">
+        <h1>Voice Library</h1>
+        <p>Use the preview to check how a name or number sounds before recording a full script. Choose a language first, then compare the original voices with the character presets.</p>
+        <p><a href="/blog/voice-customization-guide">Compare two speeds</a> · <a href="/languages">Browse languages</a></p>
+        <noscript>Enable JavaScript for voice filtering and live previews. You can still play the examples below.</noscript>
+      </section>
+      {% else %}
       <div class="fade-in" style="max-width:880px;margin:0 auto;padding:24px 18px 48px;">
         <div style="text-align:center;margin-bottom:32px;padding-top:12px;">
           <div class="badge-pill" style="margin-bottom:16px;"><a href="#listening-test" style="color:inherit">Listen to two Hindi examples ↓</a></div>
@@ -1569,7 +1598,7 @@
               <div style="min-width:0;">
                 <span class="slbl"><i class="fa-solid fa-robot" style="margin-right:5px;color:var(--a2);"></i>Voice Character</span>
                 <div id="dd-voice"></div>
-                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice)">Preview selected voice</button>
+                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice, this)">Preview selected voice</button>
               </div>
             </div>
             <div class="studio-format">
@@ -1580,7 +1609,7 @@
             <div class="controls-grid">
               <div class="ctrl">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;"><span style="font-size:.78rem;font-weight:600;color:var(--muted);"><i class="fa-solid fa-gauge-high" style="color:var(--ok);margin-right:4px;"></i>Speed</span><span id="badge-rate" class="mono" style="font-size:.76rem;background:rgba(61,214,140,0.1);color:var(--ok);padding:2px 8px;border-radius:20px;">1.0x</span></div>
-                <input type="range" id="sl-rate" min="0.5" max="2.0" step="0.1" value="1.0" oninput="n$('badge-rate').textContent=parseFloat(this.value).toFixed(1)+'x'">
+                <input type="range" id="sl-rate" min="0.5" max="2.0" step="0.01" value="1.0" oninput="n$('badge-rate').textContent=parseFloat(this.value).toFixed(2)+'x'">
                 <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:3px;"><span>🐢 Slow</span><span>⚡ Fast</span></div>
               </div>
               <div class="ctrl">
@@ -1681,6 +1710,7 @@
             <div id="long-script-parts" style="display:grid;gap:10px;"></div>
           </section>
       </div>
+      {% endif %}
     </main>
 
 
@@ -1691,7 +1721,7 @@
       <p>VoicePro converts a written script into downloadable audio. Each speech request accepts up to 5,000 characters; longer scripts can be split into up to three playable, downloadable parts. The exact voice models and speaking styles depend on the selected locale and speech provider.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 230px),1fr));gap:18px;margin:22px 0;">
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">1. Prepare your script</h3><p>Paste text in the language you plan to speak. Keep paragraphs short, add punctuation where a pause belongs, and listen carefully to names, abbreviations, dates, and numbers. The speech service receives the text you submit.</p></article>
-        <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">2. Choose a locale and voice</h3><p>Select the closest available language and region, then preview a voice before producing a longer script. Some locales expose fewer voices or speaking styles than others; the current picker shows the available options.</p></article>
+        <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">2. Choose a locale and voice</h3><p>Use the <a href="/?view=voices">Voice Library</a> to compare readings. Top 10 Original keeps the default pitch and speed. Other presets can use the same model with different settings. Check the model locale on the card before using it for a regional accent.</p></article>
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">3. Adjust speech controls</h3><p>Change rate, pitch, or volume in small steps and preview again. Speaking-style effects are provider and voice dependent. If a selected effect is unavailable, the result uses a neutral style and the studio tells you.</p></article>
         <article><h3 style="color:var(--txt);font-size:1rem;margin-bottom:5px;">4. Listen and export</h3><p>Play the result before publishing it. MP3 is compressed and easier to share. WAV is uncompressed PCM audio and uses more storage, so MP3 is usually more practical for web uploads and messaging.</p></article>
       </div>
@@ -2250,7 +2280,7 @@
           <p class="footer-heading">Navigation</p>
           <a href="/" class="footer-link" onclick="navigate('home');return false;"><i class="fa-solid fa-home"
               style="width:16px;margin-right:6px;color:var(--a1);font-size:.8rem;"></i>Home / Studio</a>
-          <a href="/" class="footer-link" onclick="navigate('voices');return false;"><i class="fa-solid fa-robot"
+          <a href="/?view=voices" class="footer-link"><i class="fa-solid fa-robot"
               style="width:16px;margin-right:6px;color:var(--a2);font-size:.8rem;"></i>Voice Library</a>
           <a href="/languages" class="footer-link">🌍 Browse 104 language and locale options</a>
           <a href="/#studio-guide" class="footer-link"><i class="fa-solid fa-newspaper"
@@ -2425,7 +2455,7 @@
           { id: 'hard-gamer-m',      name: 'Hardcore Esports Shouter',   icon: '🎮', sub: 'High-octane gamer shout · 1.28x +3',   rate: 1.28, pitch:  3, style: 'excited', badge: 'Gamer' },
           { id: 'hard-gamer-f',      name: 'Esports Arena Host – F',     icon: '🎮', sub: 'Electrifying tournament host · 1.25x +2',rate:1.25, pitch:  2, style: 'excited', badge: 'Gamer' },
           { id: 'hard-commander-m',  name: 'Stern Commander & General',  icon: '🎖️', sub: 'Military precision & grit · 0.86x -9', rate: 0.86, pitch: -9, style: 'angry',   badge: 'Authority' },
-          { id: 'hard-heavy-bass',   name: 'Heavy Bass Thunder Baritone',icon: '🔊', sub: 'Ultra deep subwoofer rumble · 0.76x -12',rate:0.76,pitch: -12, style: 'general', badge: 'Sub Bass' },
+          { id: 'hard-heavy-bass',   name: 'Heavy Bass Thunder Baritone',icon: '🔊', sub: 'Ultra deep subwoofer rumble · 0.76x -10',rate:0.76,pitch: -10, style: 'general', badge: 'Sub Bass' },
           { id: 'hard-breaking-f',   name: 'Urgent Breaking News – F',   icon: '🚨', sub: 'Rapid authoritative report · 1.18x +2',rate: 1.18, pitch:  2, style: 'newscast',badge: 'Urgent' },
           { id: 'hard-breaking-m',   name: 'Urgent Breaking News – M',   icon: '🚨', sub: 'Rapid authoritative report · 1.18x -3',rate: 1.18, pitch: -3, style: 'newscast',badge: 'Urgent' },
           { id: 'hard-power-orator', name: 'Powerful Stadium Orator',    icon: '🗣️', sub: 'Commanding stadium rally · 0.94x -7', rate: 0.94, pitch: -7, style: 'general', badge: 'Orator' },
@@ -2482,7 +2512,7 @@
           { id: 'char-robot-ai',     name: 'Futuristic Sci-Fi Computer', icon: '🖥️', sub: 'Robotic synthetic AI · 1.12x -4',      rate: 1.12, pitch: -4, style: 'assistant',badge: 'Sci-Fi AI' },
           { id: 'char-cyborg-m',     name: 'Mecha Cyborg Warrior',       icon: '🦾', sub: 'Mechanized cybernetic bass · 0.90x -10',rate:0.90,pitch:-10, style: 'general', badge: 'Cyborg' },
           { id: 'char-chipmunk',     name: 'Fast Chipmunk Speedster',    icon: '🐿️', sub: 'Ultra fast helium fun · 1.65x +10',    rate: 1.65, pitch: 10, style: 'general', badge: 'Chipmunk' },
-          { id: 'char-giant-deep',   name: 'Colossal Mountain Giant',    icon: '🗿', sub: 'Earthshaking deep giant · 0.68x -12',  rate: 0.68, pitch:-12, style: 'general', badge: 'Giant Deep' },
+          { id: 'char-giant-deep',   name: 'Colossal Mountain Giant',    icon: '🗿', sub: 'Earthshaking deep giant · 0.68x -10',  rate: 0.68, pitch:-10, style: 'general', badge: 'Giant Deep' },
           { id: 'char-pirate-m',     name: 'Boisterous Pirate Captain',  icon: '🏴‍☠️',sub: 'Gruff seafaring captain · 1.08x -7',    rate: 1.08, pitch: -7, style: 'angry',   badge: 'Pirate' },
           { id: 'char-wizard-m',     name: 'Ancient Arcane Wizard',      icon: '🧙‍♂️', sub: 'Mystical old spellcaster · 0.74x -8',   rate: 0.74, pitch: -8, style: 'narration-professional',badge: 'Wizard' },
           { id: 'char-villain-m',    name: 'Dark Mastermind Villain',    icon: '🦹‍♂️', sub: 'Sinister calculated threat · 0.82x -9', rate: 0.82, pitch: -9, style: 'general', badge: 'Villain' },
@@ -2568,8 +2598,13 @@
             ${footerHtml ? `<div class="dd-footer" style="padding:8px 10px;border-top:1px solid var(--border);background:rgba(255,255,255,0.02);">${footerHtml}</div>` : ''}
           </div>
         </div>`;
-        document.addEventListener('click', function (e) { const root = n$(`${id}R`); if (root && !root.contains(e.target)) ddClose(id); });
       }
+      document.addEventListener('click', event => {
+        for (const id of Object.keys(_DD)) {
+          const root = n$(id + 'R');
+          if (root && !root.contains(event.target)) ddClose(id);
+        }
+      });
       function ddToggle(id) {
         const panel = n$(`${id}P`), btn = n$(`${id}B`);
         const wasOpen = panel.classList.contains('is-open');
@@ -2637,67 +2672,31 @@
       }
 
       /* ── BUILD DROPDOWNS ── */
+      const studioModels = {{ studio_models|tojson }};
       function getLocalizedVoiceList(lang) {
-        const langObj = S.languages.find(l => l.code === lang) || { name: 'Natural' };
-        const lName = langObj.name.split(' (')[0];
-        const flag = langObj.flag || '🌐';
-
-        if (lang === 'hi-IN') {
-          return S.voices.map(v => {
-            if (v.id === 'female-1') return { ...v, name: 'Female 1 - Swara (Natural Hindi)', sub: '🇮🇳 शुद्ध प्राकृतिक हिंदी आवाज · 1.0x Ultra Natural' };
-            if (v.id === 'female-2') return { ...v, name: 'Female 2 - Ava (Modern AI)', sub: '🌐 आधुनिक स्पष्ट बहुभाषी AI · Crisp & Fluent' };
-            if (v.id === 'female-3') return { ...v, name: 'Female 3 - Emma (Sweet & Gentle)', sub: '🌸 कोमल व मधुर AI स्वर · Soft & Pleasant' };
-            if (v.id === 'female-4') return { ...v, name: 'Female 4 - Aarohi (Warm Indian)', sub: '🇮🇳 स्पष्ट व शांत भारतीय स्वर · Clear & Warm' };
-            if (v.id === 'female-5') return { ...v, name: 'Female 5 - Vivienne (Studio Story)', sub: '🎙️ शांत व गंभीर नैरेटर स्वर · Studio Audio' };
-            if (v.id === 'male-1')   return { ...v, name: 'Male 1 - Madhur (Natural Hindi)', sub: '🇮🇳 गंभीर व प्राकृतिक पुरुष आवाज · 1.0x Ultra Natural' };
-            if (v.id === 'male-2')   return { ...v, name: 'Male 2 - Andrew (Dynamic AI)', sub: '🌐 आधुनिक स्पष्ट बहुभाषी AI · Professional' };
-            if (v.id === 'male-3')   return { ...v, name: 'Male 3 - Brian (Deep Storyteller)', sub: '📖 गहरी रोचक कहानी वाचक आवाज · Rich Baritone' };
-            if (v.id === 'male-4')   return { ...v, name: 'Male 4 - Manohar (Deep Indian)', sub: '🇮🇳 प्रभावशाली भारतीय पुरुष स्वर · Deep & Dignified' };
-            if (v.id === 'male-5')   return { ...v, name: 'Male 5 - William (News & Podcast)', sub: '📢 स्पष्ट पॉडकास्ट व कमेंट्री स्वर · Crisp Dynamic' };
-            return v;
-          });
-        }
-        if (lang === 'mr-IN') {
-          return S.voices.map(v => {
-            if (v.id === 'female-1') return { ...v, name: 'Female 1 - Aarohi (Natural Marathi)', sub: '🇮🇳 अस्सल मराठी आवाज · 1.0x Ultra Natural' };
-            if (v.id === 'female-2') return { ...v, name: 'Female 2 - Ava (Modern AI)', sub: '🌐 आधुनिक बहुभाषी AI · Crisp & Clear' };
-            if (v.id === 'male-1')   return { ...v, name: 'Male 1 - Manohar (Natural Marathi)', sub: '🇮🇳 अस्सल मराठी पुरुष आवाज · 1.0x Ultra Natural' };
-            if (v.id === 'male-2')   return { ...v, name: 'Male 2 - Andrew (Dynamic AI)', sub: '🌐 आधुनिक बहुभाषी AI · Dynamic' };
-            return v;
-          });
-        }
-        if (lang === 'en-IN') {
-          return S.voices.map(v => {
-            if (v.id === 'female-1') return { ...v, name: 'Female 1 - Neerja (Indian English Expressive)', sub: '🇮🇳 Natural Indian English Accent · Expressive' };
-            if (v.id === 'female-2') return { ...v, name: 'Female 2 - Neerja (Indian English Conversational)', sub: '🇮🇳 Clear Daily Indian English · 1.0x' };
-            if (v.id === 'male-1')   return { ...v, name: 'Male 1 - Prabhat (Indian English Natural)', sub: '🇮🇳 Natural Indian Male English Accent · 1.0x' };
-            return v;
-          });
-        }
-        if (lang === 'en-US' || lang === 'en-GB' || lang === 'en-AU') {
-          return S.voices;
-        }
-        // Dynamic adaptive labels for all other 104 language and locale options
+        const models = studioModels[lang];
+        if (!models || lang === 'en-US') return S.voices;
         return S.voices.map(v => {
-          if (v.id === 'female-1') return { ...v, name: `Female 1 - ${lName} Natural`, sub: `${flag} Original & Ultra Natural · 1.0x` };
-          if (v.id === 'female-2') return { ...v, name: `Female 2 - ${lName} Expressive`, sub: `${flag} Clear Studio Neural · 1.0x` };
-          if (v.id === 'female-3') return { ...v, name: `Female 3 - ${lName} Warm`, sub: `${flag} Warm & Conversational · 1.0x` };
-          if (v.id === 'female-4') return { ...v, name: `Female 4 - ${lName} Friendly`, sub: `${flag} Soft & Melodic · 1.0x` };
-          if (v.id === 'female-5') return { ...v, name: `Female 5 - ${lName} Studio`, sub: `${flag} Studio Audio Quality · 1.0x` };
-          if (v.id === 'male-1')   return { ...v, name: `Male 1 - ${lName} Natural`, sub: `${flag} Original & Ultra Natural · 1.0x` };
-          if (v.id === 'male-2')   return { ...v, name: `Male 2 - ${lName} Deep`, sub: `${flag} Deep & Dignified Tone · 1.0x` };
-          if (v.id === 'male-3')   return { ...v, name: `Male 3 - ${lName} Dynamic`, sub: `${flag} Confident & Clear Pace · 1.0x` };
-          if (v.id === 'male-4')   return { ...v, name: `Male 4 - ${lName} Storyteller`, sub: `${flag} Rich Baritone Narrator · 1.0x` };
-          if (v.id === 'male-5')   return { ...v, name: `Male 5 - ${lName} Executive`, sub: `${flag} Professional Speech · 1.0x` };
-          return v;
+          const slot = /^(female|male)-([1-5])$/.exec(v.id);
+          if (!slot) return v;
+          const model = models[Number(slot[2]) - 1 + (slot[1] === 'male' ? 5 : 0)];
+          const name = model.split('-').slice(2).join('-').replace(/Neural$/, '').replace(/(Multilingual|Expressive)$/, ' $1');
+          const label = slot[1] === 'female' ? 'Female' : 'Male';
+          const origin = model.split('-').slice(0, 2).join('-');
+          return {
+            ...v, name: `${label} ${slot[2]} – ${name}`,
+            sub: `${origin} model · 1.00× speed · Original pitch`
+          };
         });
       }
 
       function buildLangDD() {
         const items = S.languages.map(l => ({ id: l.code, name: l.name, icon: l.flag, sub: l.code }));
         ddBuild('dd-lang', items, S.lang, '🔍  Search language or code…', function (item) {
+          stopVoicePreview();
           S.userSelectedLang = true;
           S.lang = item.id;
+          syncLanguageHint();
           buildVoiceDD();
           // Update active voice card label in header
           const currentVoice = getLocalizedVoiceList(S.lang).find(v => v.id === S.voice);
@@ -2728,6 +2727,7 @@
         const footerBtn = `<button type="button" onclick="ddClose('dd-voice');openCustomVoiceModal();" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;background:linear-gradient(135deg,rgba(59,158,255,0.12),rgba(124,95,230,0.12));border:1px solid rgba(59,158,255,0.28);color:var(--a1);border-radius:10px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;" onmouseover="this.style.background='linear-gradient(135deg,rgba(59,158,255,0.22),rgba(124,95,230,0.22))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(59,158,255,0.12),rgba(124,95,230,0.12))'"><i class="fa-solid fa-microphone-lines" style="color:var(--a2);"></i> ${cv.hasVoice ? 'Manage / Re-record Voice Sample' : '+ Set Up Voice Sample'}</button>`;
 
         ddBuild('dd-voice', items, S.voice, '🔍  Search voice type…', function (item) {
+          stopVoicePreview();
           S.voice = item.id;
           if (item.id === 'custom-cloned-voice') {
             const rSlider = n$('sl-rate'), pSlider = n$('sl-pitch');
@@ -2742,7 +2742,7 @@
           const rSlider = n$('sl-rate'), pSlider = n$('sl-pitch');
           const rBadge = n$('badge-rate'), pBadge = n$('badge-pitch');
           if (rSlider) rSlider.value = vdata.rate; if (pSlider) pSlider.value = vdata.pitch;
-          if (rBadge) rBadge.textContent = vdata.rate.toFixed(1) + 'x'; if (pBadge) pBadge.textContent = (vdata.pitch >= 0 ? '+' : '') + vdata.pitch;
+          if (rBadge) rBadge.textContent = vdata.rate.toFixed(2) + 'x'; if (pBadge) pBadge.textContent = (vdata.pitch >= 0 ? '+' : '') + vdata.pitch;
           const styleEl = n$('sel-style'); if (styleEl && vdata.style) styleEl.value = vdata.style;
           document.querySelectorAll('.voice-card').forEach(c => c.classList.toggle('active', c.dataset.vid === item.id));
         }, footerBtn);
@@ -2796,7 +2796,7 @@
           <div style="min-width:0;">
             <span class="slbl"><i class="fa-solid fa-robot" style="margin-right:5px;color:var(--a2);"></i>Voice Character</span>
             <div id="dd-voice"></div>
-                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice)">Preview selected voice</button>
+                <button type="button" class="dl-tab studio-voice-preview" onclick="doPreview(S.lang, S.voice, this)">Preview selected voice</button>
           </div>
         </div>
         <div class="studio-format">
@@ -2807,7 +2807,7 @@
             <div class="controls-grid">
           <div class="ctrl">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;"><span style="font-size:.78rem;font-weight:600;color:var(--muted);"><i class="fa-solid fa-gauge-high" style="color:var(--ok);margin-right:4px;"></i>Speed</span><span id="badge-rate" class="mono" style="font-size:.76rem;background:rgba(61,214,140,0.1);color:var(--ok);padding:2px 8px;border-radius:20px;">1.0x</span></div>
-            <input type="range" id="sl-rate" min="0.5" max="2.0" step="0.1" value="1.0" oninput="n$('badge-rate').textContent=parseFloat(this.value).toFixed(1)+'x'">
+            <input type="range" id="sl-rate" min="0.5" max="2.0" step="0.01" value="1.0" oninput="n$('badge-rate').textContent=parseFloat(this.value).toFixed(2)+'x'">
             <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:3px;"><span>🐢 Slow</span><span>⚡ Fast</span></div>
           </div>
           <div class="ctrl">
@@ -3003,10 +3003,8 @@
   </div>`;
       }
 
-      let _vfCat = 'all', _vfQ = '', _vfLang = 'en-US';
+      let _vfCat = 'all', _vfLang = S.lang;
       function renderVoices() {
-        if (!S.voices || !S.voices.length) return '';
-        const curLangObj = S.languages.find(l => l.code === (_vfLang || S.lang)) || S.languages[0];
         const cats = [
           { id: 'all',        label: '🌐 All (' + S.voices.length + ')' },
           { id: 'original',   label: '⭐ Top 10 Original' },
@@ -3021,54 +3019,71 @@
           { id: 'senior',     label: '🧓 Senior & Wisdom' }
         ];
 
-        let filtered = S.voices.filter(v => {
-          if (_vfCat !== 'all') {
-            if (_vfCat === 'original' && v.badge !== 'Original') return false;
-            if (_vfCat === 'normal' && !v.badge.includes('Normal') && !v.badge.includes('Original') && !v.badge.includes('Studio') && !v.badge.includes('Casual') && !v.badge.includes('Podcast')) return false;
-            if (_vfCat === 'soft' && !v.badge.includes('Soft') && !v.badge.includes('Whisper') && !v.badge.includes('ASMR')) return false;
-            if (_vfCat === 'hard' && !v.badge.includes('Hard') && !v.badge.includes('Trailer') && !v.badge.includes('Action') && !v.badge.includes('Hype') && !v.badge.includes('Gamer') && !v.badge.includes('Sports') && !v.badge.includes('Bass') && !v.badge.includes('Authority') && !v.badge.includes('Orator') && !v.badge.includes('Urgent')) return false;
-            if (_vfCat === 'emo' && !v.id.startsWith('emo-')) return false;
-            if (_vfCat === 'news' && !v.id.startsWith('news-') && !v.id.startsWith('story-')) return false;
-            if (_vfCat === 'pro' && !v.id.startsWith('pro-')) return false;
-            if (_vfCat === 'char' && !v.id.startsWith('char-')) return false;
-            if (_vfCat === 'kid' && !v.id.startsWith('kid-') && !v.id.startsWith('teen-') && v.id !== 'young') return false;
-            if (_vfCat === 'senior' && !v.id.startsWith('senior-') && !v.id.startsWith('mid-') && v.id !== 'old') return false;
-          }
-          if (_vfQ) {
-            const qStr = (v.name + ' ' + (v.sub || '') + ' ' + v.badge).toLowerCase();
-            if (!qStr.includes(_vfQ.toLowerCase())) return false;
-          }
-          return true;
-        });
-
         return `<div class="fade-in" style="max-width:1220px;margin:0 auto;padding:28px 18px 60px;">
           <div style="text-align:center;margin-bottom:28px;">
-            <div class="badge-pill" style="margin-bottom:12px;">✦ VOICE PRESETS & SPEAKING STYLES ✦</div>
-            <h2 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;margin-bottom:10px;" class="tg">Explore ${S.voices.length} Voice Presets</h2>
-            <p style="color:var(--muted);font-size:.95rem;max-width:680px;margin:0 auto;line-height:1.6;">Browse expressive, conversational, narration and character presets. Availability varies by language; preview a preset before generating.</p>
+
+            <h1 class="tg" style="font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 10px;">Voice Library</h1>
+            <p style="color:var(--muted);font-size:.95rem;max-width:680px;margin:0 auto;line-height:1.6;">Choose a language and play a preview. Select <strong>Use Voice</strong> to take the voice and language back to your script.</p>
           </div>
 
           <!-- Top Toolbar: Language Selector + Search -->
           <div class="voice-library-toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);padding:14px 18px;border-radius:16px;margin-bottom:20px;box-shadow:0 8px 24px rgba(0,0,0,0.03);">
             <div class="voice-library-language" style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:.85rem;font-weight:700;color:var(--txt2);font-family:'Syne',sans-serif;">Preview Language:</span>
-              <select onchange="vfSetLang(this.value)" style="background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:7px 14px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;outline:none;">
-                ${S.languages.map(l => `<option value="${l.code}" ${l.code === curLangObj.code ? 'selected' : ''}>${l.flag} ${l.name} (${l.code})</option>`).join('')}
+              <span style="white-space:nowrap;font-weight:700;color:var(--txt2);font-size:.85rem;">Preview language</span>
+              <select aria-label="Preview language" onchange="vfSetLang(this.value)" style="background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:7px 14px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;outline:none;">
+                ${S.languages.map(l => `<option value="${l.code}" ${l.code === _vfLang ? 'selected' : ''}>${l.flag} ${l.name} (${l.code})</option>`).join('')}
               </select>
             </div>
             <div class="voice-library-search" style="flex:1;min-width:240px;max-width:380px;position:relative;">
               <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;"></i>
-              <input type="search" value="${_vfQ}" oninput="vfSetSearch(this.value)" placeholder="Search voice by tone, style, badge..." style="width:100%;background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:8px 14px 8px 38px;border-radius:10px;font-size:.88rem;outline:none;transition:border-color .2s;">
+              <input type="search" id="voice-query" aria-label="Search voices" oninput="refreshVoiceGrid()" placeholder="Search by name, style or tone" style="width:100%;background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:8px 14px 8px 38px;border-radius:10px;font-size:.88rem;outline:none;transition:border-color .2s;">
             </div>
           </div>
 
+          <select aria-label="Filter presets" id="voice-category" onchange="vfSetCat(this.value)">
+            ${cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}
+          </select>
           <!-- Category Filter Tabs -->
           <div class="voice-library-categories" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;">
-            ${cats.map(c => `<button onclick="vfSetCat('${c.id}')" style="padding:8px 14px;border-radius:11px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;border:1px solid ${c.id === _vfCat ? 'var(--a1)' : 'var(--border)'};background:${c.id === _vfCat ? 'rgba(59,158,255,0.12)' : 'var(--card)'};color:${c.id === _vfCat ? 'var(--a1)' : 'var(--txt2)'};font-family:'Syne',sans-serif;">${c.label}</button>`).join('')}
+            ${cats.map(c => `<button type="button" data-category="${c.id}" aria-pressed="false" onclick="vfSetCat('${c.id}')">${c.label}</button>`).join('')}
           </div>
+          <div class="voice-results-bar">
+            <span id="voice-count" role="status" aria-live="polite"></span>
+            <button type="button" onclick="resetVoiceFilters()">Clear filters</button>
+          </div>
+          <div class="voice-library-grid" id="voice-grid"></div>
+        </div>`;
+      }
 
-          <!-- Voices Cards Grid -->
-          <div class="voice-library-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 285px),1fr));gap:14px;">
+      function refreshVoiceGrid() {
+        const grid = n$('voice-grid');
+        if (!grid) return;
+        stopVoicePreview();
+        const query = n$('voice-query').value.trim().toLowerCase();
+        const filtered = getLocalizedVoiceList(_vfLang).filter(v => {
+          const group = v.id.split('-')[0];
+          const categories = {
+            original: v.badge === 'Original',
+            normal: ['Original', 'Normal', 'Studio', 'Casual', 'Podcast'].includes(v.badge),
+            soft: group === 'soft' || v.badge === 'Senior Soft',
+            hard: group === 'hard' || v.badge === 'Senior Deep',
+            emo: group === 'emo',
+            news: group === 'news' || group === 'story',
+            pro: group === 'pro',
+            char: group === 'char',
+            kid: group === 'kid' || group === 'teen' || v.id === 'young',
+            senior: group === 'senior' || group === 'mid' || v.id === 'old'
+          };
+          const label = [v.name, v.sub, v.badge, v.style, v.id].join(' ').toLowerCase();
+          return (_vfCat === 'all' || categories[_vfCat]) && label.includes(query);
+        });
+        document.querySelectorAll('.voice-library-categories button').forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.category === _vfCat));
+        });
+        setTxt('voice-count', filtered.length
+          ? `${filtered.length} of ${S.voices.length} presets · ${_vfLang}`
+          : 'No matching voices. Try a different name or clear filters.');
+        grid.innerHTML = `
             ${filtered.map(v => `<div class="gcard" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;border-radius:16px;transition:all .2s;position:relative;">
               <div>
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
@@ -3083,7 +3098,7 @@
                 <div style="font-size:.8rem;color:var(--muted);margin-bottom:14px;line-height:1.45;">${v.sub || 'Neural TTS Voice Profile'}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:12px;">
-                <button onclick="doPreview('${curLangObj.code}','${v.id}',this)" style="flex:1;background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:8px 12px;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .16s;" onmouseover="this.style.borderColor='var(--a1)';this.style.color='var(--a1)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--txt)'">
+                <button onclick="doPreview('${_vfLang}','${v.id}',this)" style="flex:1;background:var(--panel);border:1px solid var(--border);color:var(--txt);padding:8px 12px;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .16s;" onmouseover="this.style.borderColor='var(--a1)';this.style.color='var(--a1)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--txt)'">
                   <i class="fa-solid fa-play" style="font-size:.7rem;"></i> Preview
                 </button>
                 <button onclick="vfPickVoice('${v.id}')" style="background:linear-gradient(135deg,var(--a1),var(--a2));border:none;color:#fff;padding:8px 14px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;box-shadow:0 4px 12px rgba(59,158,255,0.25);">
@@ -3091,16 +3106,34 @@
                 </button>
               </div>
             </div>`).join('')}
-          </div>
-        </div>`;
+        `;
       }
-      function vfSetCat(cat) { _vfCat = cat; const el = n$('main-content'); if (el) el.innerHTML = renderVoices(); }
-      function vfSetSearch(q) { _vfQ = q; const el = n$('main-content'); if (el) el.innerHTML = renderVoices(); }
-      function vfSetLang(lang) { _vfLang = lang; const el = n$('main-content'); if (el) el.innerHTML = renderVoices(); }
+      function vfSetCat(cat) {
+        _vfCat = cat;
+        n$('voice-category').value = cat;
+        refreshVoiceGrid();
+      }
+      function vfSetLang(lang) {
+        _vfLang = lang;
+        refreshVoiceGrid();
+      }
+      function resetVoiceFilters() {
+        n$('voice-query').value = '';
+        vfSetCat('all');
+        n$('voice-query').focus();
+      }
       function vfPickVoice(vid) {
+        S.lang = _vfLang;
+        S.userSelectedLang = true;
+        S.voice = vid;
+        navigate('home');
+        setTtsMode('single');
+        buildLangDD();
+        buildVoiceDD();
         selectVoiceCard(vid);
-        navTo('home');
-        showToast('Switched to ' + (S.voices.find(v => v.id === vid)?.name || vid) + '!');
+        syncLanguageHint();
+        n$('txt').focus({preventScroll: true});
+        n$('txt').scrollIntoView({block:'center'});
       }
 
       /* ── VOICE CARD SELECT ── */
@@ -3111,13 +3144,13 @@
         if (vid === 'custom-cloned-voice') {
           vdata = { id: 'custom-cloned-voice', name: cv.name, icon: '🎙️', sub: 'Experimental voice sample match', rate: 1.0, pitch: 0, style: 'general', badge: 'Custom' };
         } else {
-          vdata = S.voices.find(v => v.id === vid);
+          vdata = getLocalizedVoiceList(S.lang).find(v => v.id === vid);
         }
         if (!vdata) return;
         const rSlider = n$('sl-rate'), pSlider = n$('sl-pitch');
         const rBadge = n$('badge-rate'), pBadge = n$('badge-pitch');
         if (rSlider) rSlider.value = vdata.rate; if (pSlider) pSlider.value = vdata.pitch;
-        if (rBadge) rBadge.textContent = vdata.rate.toFixed(1) + 'x'; if (pBadge) pBadge.textContent = (vdata.pitch >= 0 ? '+' : '') + vdata.pitch;
+        if (rBadge) rBadge.textContent = vdata.rate.toFixed(2) + 'x'; if (pBadge) pBadge.textContent = (vdata.pitch >= 0 ? '+' : '') + vdata.pitch;
         const styleEl = n$('sel-style'); if (styleEl && vdata.style) styleEl.value = vdata.style;
         document.querySelectorAll('.voice-card').forEach(c => c.classList.toggle('active', c.dataset.vid === vid));
         const iEl = n$('dd-voiceI'), lEl = n$('dd-voiceL'), sEl = n$('dd-voiceS');
@@ -3141,16 +3174,67 @@
       }
 
       /* ── NAVIGATION ── */
-      function navigate(page) {
-        const app = n$('app'); window.scrollTo({ top: 0, behavior: 'smooth' });
-        const pages = { home: renderHome, voices: renderVoices };
-        clearLongScriptParts();
-        ttsMode = 'single';
-        app.innerHTML = (pages[page] || renderHome)();
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
-        const ab = n$('nav-' + page); if (ab) ab.classList.add('nav-active');
-        if (page === 'home') { loadStats(); initCustomPlayer(); setTimeout(() => { buildLangDD(); buildVoiceDD(); }, 0); }
+      let currentView = null;
+      let savedStudio = null;
+      const studioTitle = 'Free Text to Speech Online | MP3 & WAV Voice Generator | VoicePro';
+      function navigate(page, updateUrl = true) {
+        if (currentView === page) { if (updateUrl) window.scrollTo({top:0}); return; }
+        if (n$('gen-btn')?.disabled) {
+          showToast('Wait for generation to finish.', 'err');
+          return;
+        }
+        const app = n$('app');
+        stopVoicePreview();
+        clearTimeout(onTxt._detectTimer);
+        if (page === 'voices') {
+          if (currentView === 'home') {
+            n$('player')?.pause();
+            savedStudio = document.createDocumentFragment();
+            savedStudio.append(...app.childNodes);
+          }
+          _vfLang = S.lang;
+          _vfCat = 'all';
+          app.innerHTML = renderVoices();
+          refreshVoiceGrid();
+          document.title = 'Voice Library | VoicePro';
+        } else {
+          document.title = studioTitle;
+          if (savedStudio) {
+            app.replaceChildren(savedStudio);
+            savedStudio = null;
+          } else {
+            app.innerHTML = renderHome();
+            loadStats();
+            buildLangDD();
+            buildVoiceDD();
+            initCustomPlayer();
+            renderHistoryList();
+          }
+        }
+        currentView = page;
+        if (updateUrl) {
+          const url = new URL(location.href);
+          if (page === 'voices') url.searchParams.set('view', 'voices');
+          else url.searchParams.delete('view');
+          if (S.userSelectedLang) url.searchParams.set('language', S.lang);
+          url.hash = '';
+          history.pushState(null, '', url);
+          window.scrollTo({top:0});
+        }
       }
+      // Keep the draft, dialogue rows and player in this tab while browsing voices.
+      document.addEventListener('click', event => {
+        const link = event.target.closest('.site-nav a, .pro-footer a, #studio-guide a');
+        if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const href = link.getAttribute('href');
+        if (href === '/?view=voices' || (href === '/' && currentView === 'voices')) {
+          event.preventDefault();
+          navigate(href === '/' ? 'home' : 'voices');
+        }
+      });
+      window.addEventListener('popstate', () => {
+        navigate(new URLSearchParams(location.search).get('view') === 'voices' ? 'voices' : 'home', false);
+      });
 
       function toggleToolsDropdown(e) {
         if (e) e.stopPropagation();
@@ -3270,13 +3354,12 @@
         if (longHint) longHint.hidden = c <= 5000;
         el.style.height = 'auto';
         el.style.height = el.scrollHeight + 'px';
-        // Auto language detection (debounced 800ms)
+        // Wait briefly for a full word before suggesting a language.
         clearTimeout(onTxt._detectTimer);
-        if (c > 8) {
-          onTxt._detectTimer = setTimeout(() => autoDetectLanguage(el.value), 800);
+        if (c > 0) {
+          onTxt._detectTimer = setTimeout(syncLanguageHint, 250);
         } else {
-          const pill = n$('lang-detect-pill');
-          if (pill) pill.style.display = 'none';
+          syncLanguageHint();
         }
       }
 
@@ -3339,7 +3422,7 @@
         const container = n$('dialogue-lines');
         if (!container) return;
 
-        const optionsHtml = S.voices.map(v => `<option value="${v.id}" ${v.id === (initialVoice || S.voice) ? 'selected' : ''}>${v.name}</option>`).join('');
+        const optionsHtml = getLocalizedVoiceList(S.lang).map(v => `<option value="${v.id}" ${v.id === (initialVoice || S.voice) ? 'selected' : ''}>${v.name}</option>`).join('');
 
         const row = document.createElement('div');
         row.id = id;
@@ -3485,6 +3568,7 @@
             const fd = new FormData();
             fd.append('text', line.text);
             fd.append('language', settings.language);
+            fd.append('language_selected', String(S.userSelectedLang));
             fd.append('voice_type', line.voice);
             fd.append('rate', (vdata.rate || 1.0).toFixed(2));
             fd.append('pitch', (vdata.pitch || 0).toString());
@@ -3664,6 +3748,7 @@
             const fd = new FormData();
             fd.append('text', chunks[index]);
             fd.append('language', settings.language);
+            fd.append('language_selected', String(S.userSelectedLang));
             fd.append('voice_type', settings.voice);
             fd.append('rate', rateVal.toFixed(2));
             fd.append('pitch', pitchVal.toString());
@@ -3699,6 +3784,7 @@
       /* ── GENERATE ── */
       async function doGenerate() {
         if (n$('gen-btn')?.disabled) return;
+        stopVoicePreview();
         setGenerationError();
         if (ttsMode === 'multi') {
           await doGenerateMulti();
@@ -3706,6 +3792,7 @@
         }
         const txtEl = n$('txt'); const text = txtEl ? txtEl.value.trim() : '';
         if (!text) { setGenerationError('Enter some text to generate audio.'); txtEl?.focus(); return; }
+        syncLanguageHint();
         if (Array.from(text).length > 5000) {
           if (S.voice === 'custom-cloned-voice') {
             setGenerationError('Choose a standard voice for long scripts, or shorten this script to 5,000 characters.');
@@ -3746,7 +3833,7 @@
               playerEl.src = d.audio_data;
               playerEl.play().catch(e => console.log('Autoplay blocked:', e));
               const customName = localStorage.getItem('voicepro_custom_voice_name') || 'My Custom Voice';
-              const ldata = S.languages.find(l => l.code === S.lang) || { name: S.lang };
+              const ldata = S.languages.find(l => l.code === (d.language || S.lang)) || { name: S.lang };
               setTxt('custom-player-meta', `${d.method} · ${customName} · ${ldata.name}`);
               setTxt('custom-player-badge', '🎙️ Sample Match');
               setTxt('gen-info', `${d.method} · ${customName} · ${S.lang}`);
@@ -3782,6 +3869,7 @@
         S.currentRate = rateVal; S.currentPitch = pitchVal; S.currentVol = volVal; S.currentStyle = styleVal;
         const fd = new FormData();
         fd.append('text', text); fd.append('language', S.lang); fd.append('voice_type', S.voice);
+        fd.append('language_selected', String(S.userSelectedLang));
         fd.append('rate', rateVal.toFixed(2)); fd.append('pitch', pitchVal.toString());
         fd.append('volume', volVal.toString()); fd.append('style', styleVal);
         fd.append('emotion', 'neutral'); fd.append('format', fmtVal); fd.append('response_type', 'base64');
@@ -3795,8 +3883,8 @@
             const playerEl = n$('player');
             playerEl.src = d.audio_data;
             playerEl.play().catch(e => console.log('Autoplay blocked:', e));
-            const vdata = S.voices.find(v => v.id === S.voice) || { name: S.voice, badge: 'Natural' };
-            const ldata = S.languages.find(l => l.code === S.lang) || { name: S.lang };
+            const vdata = getLocalizedVoiceList(d.language || S.lang).find(v => v.id === S.voice) || { name: S.voice, badge: 'Natural' };
+            const ldata = S.languages.find(l => l.code === (d.language || S.lang)) || { name: S.lang };
             setTxt('custom-player-meta', `${d.method} · ${vdata.name} · ${ldata.name}`);
             setTxt('custom-player-badge', vdata.badge);
             setTxt('gen-info', `${d.method} · ${d.voice_used || S.voice} · ${S.lang}`);
@@ -3832,23 +3920,68 @@
       }
 
       /* ── PREVIEW ── */
-      async function doPreview(lang, vtype, el) {
-        if (el && el.classList) { document.querySelectorAll('.vpc').forEach(c => c.classList.remove('sel')); el.classList.add('sel'); }
-        if (vtype === 'custom-cloned-voice') {
-          const savedSample = localStorage.getItem('voicepro_custom_voice_sample');
-          if (savedSample) {
-            new Audio(savedSample).play();
-            showToast('▶ Playing Custom Voice Reference 🎙️');
-          } else {
-            showToast('No custom voice recorded yet.', 'err');
-            openCustomVoiceModal();
-          }
-          return;
+      let voicePreview;
+      function stopVoicePreview() {
+        if (!voicePreview) return;
+        voicePreview.controller.abort();
+        voicePreview.audio?.pause();
+        if (voicePreview.button) {
+          voicePreview.button.innerHTML = voicePreview.label;
+          voicePreview.button.removeAttribute('aria-busy');
         }
-        const vdata = S.voices.find(v => v.id === vtype) || { rate: 1.0, pitch: 0, style: 'general' };
-        showToast(`Loading ${lang} preview…`);
-        try { const r = await fetch('/preview-voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: lang, voice_type: vtype, rate: vdata.rate, pitch: vdata.pitch, style: vdata.style }) }); const d = await r.json(); if (d.success) { new Audio(d.audio_data).play(); showToast(`▶ ${lang} · ${vdata.name || vtype}`); } else showToast(d.error || 'Preview unavailable', 'err'); }
-        catch { showToast('Preview failed', 'err'); }
+        voicePreview = null;
+      }
+
+      async function doPreview(lang, vtype, el) {
+        const same = voicePreview && voicePreview.lang === lang && voicePreview.id === vtype;
+        stopVoicePreview();
+        if (same) return;
+        const button = el?.matches('button') ? el : null;
+        const job = {lang, id: vtype, button, label: button?.innerHTML, controller: new AbortController()};
+        voicePreview = job;
+        const voice = getLocalizedVoiceList(lang).find(v => v.id === vtype);
+        const studio = button?.classList.contains('studio-voice-preview');
+        try {
+          let source;
+          if (vtype === 'custom-cloned-voice') {
+            source = localStorage.getItem('voicepro_custom_voice_sample');
+            if (!source) {
+              stopVoicePreview();
+              openCustomVoiceModal();
+              return;
+            }
+          } else {
+            if (button) {
+              button.setAttribute('aria-busy','true');
+              button.textContent = 'Cancel';
+            }
+            const response = await fetch('/preview-voice', {
+              method: 'POST', signal: job.controller.signal, headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({
+                language: lang, voice_type: vtype,
+                rate: studio ? Number(n$('sl-rate').value) : voice.rate,
+                pitch: studio ? Number(n$('sl-pitch').value) : voice.pitch,
+                style: studio ? n$('sel-style').value : voice.style
+              })
+            });
+            const data = await response.json();
+            if (voicePreview !== job) return;
+            if (!response.ok || !data.success) throw new Error(data.error || 'Preview unavailable');
+            source = data.audio_data;
+          }
+          job.audio = new Audio(source);
+          job.audio.onended = () => { if (voicePreview === job) stopVoicePreview(); };
+          if (button) {
+            button.removeAttribute('aria-busy');
+            button.textContent = 'Stop';
+          }
+          await job.audio.play();
+          if (voicePreview === job) showToast(`${lang} · ${voice?.name || 'Voice sample'}`);
+        } catch (error) {
+          if (voicePreview !== job) return;
+          stopVoicePreview();
+          showToast('Could not play this preview. Try another voice or retry.', 'err');
+        }
       }
 
       /* ── STATS ── */
@@ -4002,7 +4135,7 @@
         n$('audio-link-input').value = window.location.origin + url;
 
         const langData = S.languages.find(l => l.code === lang) || { name: lang, flag: '🌐' };
-        const vdata = S.voices.find(v => v.id === voice) || { name: voice, icon: '🎙️', sub: 'Neural Voice', badge: 'Natural' };
+        const vdata = getLocalizedVoiceList(lang).find(v => v.id === voice) || { name: voice, icon: '🎙️', sub: 'Neural Voice', badge: 'Natural' };
         setTxt('custom-player-meta', `Local History · ${vdata.name} · ${langData.name}`);
         setTxt('custom-player-badge', vdata.badge || 'Natural');
 
@@ -4048,10 +4181,8 @@
       /* ── INIT ── */
       document.addEventListener('DOMContentLoaded', () => {
         const initialView = new URLSearchParams(window.location.search).get('view');
-        navigate(initialView === 'voices' ? 'voices' : 'home');
+        navigate(initialView === 'voices' ? 'voices' : 'home', false);
         updateThemeIcons();
-        initCustomPlayer();
-        renderHistoryList();
         initPWA();
       });
 
@@ -4090,37 +4221,35 @@
         { re: /[àèìòùÀÈÌÒÙ]/, code: 'it-IT', name: '🇮🇹 Italian', vt: 'female-1' },
       ];
 
+      const marathiHints = new Set({{ marathi_hints|tojson }});
+      function syncLanguageHint() {
+        clearTimeout(onTxt._detectTimer);
+        const input = n$('txt');
+        if (input) autoDetectLanguage(input.value);
+      }
+
       function autoDetectLanguage(text) {
-        const pill  = n$('lang-detect-pill');
-        const pname = n$('lang-detect-name');
-        if (!pill || !pname) return;
-
-        let detected = null;
-        for (const entry of SCRIPT_MAP) {
-          if (entry.re.test(text)) { detected = entry; break; }
-        }
-
-        if (!detected) {
+        const pill = n$('lang-detect-pill');
+        if (!pill) return;
+        // A manual choice, including a choice in the library, takes priority.
+        if (S.userSelectedLang) {
           pill.style.display = 'none';
-          // NEVER reset S.lang to en-US! Respect whatever language user or page has active!
           return;
         }
-
-        // Show pill
-        pname.textContent = detected.name;
-        pill.style.display = 'inline-flex';
-        pill.style.alignItems = 'center';
-
-        // ONLY auto-switch language if user has NOT explicitly selected one from the dropdown!
-        if (!S.userSelectedLang && S.lang !== detected.code) {
-          S.lang = detected.code;
+        let code = SCRIPT_MAP.find(item => item.re.test(text))?.code;
+        if (code === 'hi-IN') {
+          const words = text.match(/[\u0900-\u0963\u0970-\u097F]+/gu) || [];
+          if (text.includes('ळ') || words.some(word => marathiHints.has(word))) code = 'mr-IN';
+        }
+        const language = S.languages.find(item => item.code === code);
+        pill.style.display = language ? 'inline-flex' : 'none';
+        if (language) setTxt('lang-detect-name', `${language.flag} ${language.name.split(' (')[0]}`);
+        const next = language?.code || 'en-US';
+        if (S.lang !== next) {
+          stopVoicePreview();
+          S.lang = next;
+          buildLangDD();
           buildVoiceDD();
-          const curLang = S.languages.find(l => l.code === S.lang);
-          if (curLang) {
-            const lEl = n$('dd-langL'), iEl = n$('dd-langI');
-            if (lEl) lEl.textContent = curLang.name;
-            if (iEl) iEl.textContent = curLang.flag;
-          }
         }
       }
 
