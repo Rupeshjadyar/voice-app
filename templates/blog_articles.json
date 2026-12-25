@@ -1,7 +1,7 @@
 [
   {
     "slug": "100-languages-and-voices-guide",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "How to Choose a Text-to-Speech Language and Voice",
     "description": "Learn the difference between a language, regional locale, and voice profile, then test pronunciation before creating longer audio.",
     "intro": "A language list can show many choices, but the useful choice is the one that matches the way your audience speaks and the voice options the tool currently supports. This guide explains how to compare locales and test a short sample before committing to a full script.",
@@ -13,10 +13,24 @@
       {
         "heading": "Run a locale test with a date and an address",
         "paragraphs": [
-          "Use a script where the locale choice could change what the listener hears. Try the sample below once in English (United States) and once in English (United Kingdom). Record how each reads the month, street abbreviation, and building number. Check with someone familiar with the audience before choosing a version.",
-          "For the published recording, write “April fifth” or “the fifth of April” when the date matters. Keep an abbreviation only if listeners know it and the selected voice reads it the way you want. Confirm the address against the original invitation before exporting."
+          "The host confirms that 04/05 means 5 April. A visitor reading the invitation in another region might arrive on 4 May. Decide the date with the host before testing a new voice.",
+          "These recordings change both the voice and the way the date is written. To isolate the accent, put the first script into both locales at 1.00×. Ask a listener to write the date in words and repeat the address."
         ],
-        "transcript": "Meet us on 04/05 at 24 Cedar St. Bring your printed ticket to the side entrance."
+        "transcript": "Meet us on 04/05 at 24 Cedar St. Bring your printed ticket to the side entrance.",
+        "audio_samples": [
+          {
+            "filename": "guide-us-address.mp3",
+            "label": "Aria · US English · 7.03 s",
+            "note": "The month comes first. The building number follows the word “at”.",
+            "script": "Meet us on April fifth at twenty-four Cedar Street. Bring your printed ticket to the side entrance."
+          },
+          {
+            "filename": "guide-uk-address.mp3",
+            "label": "Sonia · UK English · 7.46 s",
+            "note": "The day comes first. The address and the ticket instruction stay the same.",
+            "script": "Meet us on the fifth of April at twenty-four Cedar Street. Bring your printed ticket to the side entrance."
+          }
+        ]
       }
     ],
     "tool_href": "/languages",
@@ -25,7 +39,7 @@
   },
   {
     "slug": "what-is-ai-text-to-speech",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "What Is Text-to-Speech? A Practical Guide",
     "description": "Understand how text-to-speech turns written words into audio, what to check in the result, and where synthetic speech is useful.",
     "intro": "Text-to-speech, often shortened to TTS, converts written text into spoken audio. A listener can use it to hear a document, or a creator can generate narration for a project. The result depends on the language, voice, text formatting, and speech engine selected.",
@@ -40,7 +54,15 @@
           "Generate the invitation below with its numeric date, then generate a second version with the intended month written out. Both files come from valid text, but the second gives the speech system less to infer. Ask a listener to repeat the appointment date and time before checking the transcript.",
           "Keep the written appointment next to the audio when you publish it. The listener can check the spelling of the venue or the exact time later without replaying the whole recording."
         ],
-        "transcript": "Your appointment is on 08/09 at 9:15 a.m. Please use the entrance on Willow Road."
+        "transcript": "Your appointment is on 08/09 at 9:15 a.m. Please use the entrance on Willow Road.",
+        "audio_samples": [
+          {
+            "filename": "guide-visit.mp3",
+            "label": "Revised appointment · Aria · 7.22 s",
+            "note": "Check the month first. If the clinic intended 8 September, this fluent reading would still send the patient on the wrong day. Confirm the date with the sender.",
+            "script": "Your appointment is on August ninth at nine fifteen in the morning. Please use the entrance on Willow Road."
+          }
+        ]
       }
     ],
     "tool_href": "/",
@@ -49,7 +71,7 @@
   },
   {
     "slug": "convert-text-to-mp3-free",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "How to Convert Text to MP3 Online",
     "description": "A step-by-step workflow for preparing text, selecting a voice, generating speech, and downloading an MP3 file.",
     "intro": "Converting text to MP3 is a short workflow: prepare the script, choose a language and voice, generate a sample, listen for errors, and download the result. Reviewing a small sample first can save time when the text contains names, numbers, or abbreviations.",
@@ -63,8 +85,16 @@
       {
         "heading": "Check a download before sharing it",
         "paragraphs": [
-          "Generate a single sentence first and download it as MP3. Open the saved file from your Downloads folder instead of relying on playback inside the studio. Check that the file has an MP3 extension, plays offline, and includes the whole sentence. If an older download has the same name, compare the file timestamps.",
-          "For a script split into sections, name each file in playback order, such as 01-welcome, 02-directions, and 03-closing. Play the last sentence of each file followed by the first sentence of the next. Correct unwanted repetition and missing words before sharing the set."
+          "Listen for “Track one” at the start and “End of track one” at the end. Compare the player here with your own downloaded file. A missing end marker tells you to check the script or export before sending it on.",
+          "For longer work, use filenames such as 01-welcome and 02-directions. Play the last sentence of each file followed by the first sentence of the next. Check for a skipped direction or a repeated line."
+        ],
+        "transcript": "Track one. The blue train leaves at eight. End of track one.",
+        "audio_samples": [
+          {
+            "filename": "guide-export.mp3",
+            "label": "MP3 export · Aria · 6.12 s",
+            "note": "The MP3 below is 36,720 bytes. A WAV export from the same script measured 269,936 bytes at the same duration. VoicePro decodes the compressed audio to make WAV, so the larger file cannot restore lost detail."
+          }
         ]
       }
     ],
@@ -74,7 +104,7 @@
   },
   {
     "slug": "hindi-text-to-speech-guide",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "Hindi Text-to-Speech: Script and Pronunciation Tips",
     "description": "Practical tips for generating Hindi speech: use Devanagari text, test names and numbers, and review pronunciation before publishing.",
     "intro": "A good Hindi voice-over starts with clean Hindi text and a short pronunciation check. Use the Hindi (India) locale when it fits your audience, then listen for words, names, and numbers that need a different spelling or pause.",
@@ -87,10 +117,19 @@
       {
         "heading": "Check a platform change before recording",
         "paragraphs": [
-          "In the Hindi studio, compare the announcement below with a version that reads “प्लेटफ़ॉर्म नंबर सात” and “शाम आठ बजकर दस मिनट” in words. Keep the same voice and speed. Ask a Hindi speaker to repeat the platform and time after one play.",
-          "If the listener remembers only the time, give the platform number a sentence of its own. Put any warning or exception next to the instruction it modifies and ask the listener to repeat that detail as well."
+          "Here is the timetable entry. Listen to the spoken version and compare three details with the source: Jaipur, platform seven and 8:10 p.m.",
+          "The recording leaves out “आज” (today). That works for an immediate announcement on the platform. For a message passengers can replay later, add the actual travel date and record it again."
         ],
-        "transcript": "ध्यान दें। जयपुर जाने वाली ट्रेन आज प्लेटफ़ॉर्म 7 से शाम 8:10 बजे रवाना होगी।"
+        "transcript": "ध्यान दें। जयपुर जाने वाली ट्रेन आज प्लेटफ़ॉर्म 7 से शाम 8:10 बजे रवाना होगी।",
+        "lang": "hi",
+        "audio_samples": [
+          {
+            "filename": "guide-hindi-platform.mp3",
+            "label": "Swara · Hindi (India) · 10.20 s",
+            "note": "The departure time is now a separate sentence. If a passenger joins halfway through, they may hear the time but miss the destination. Replay the whole announcement after a platform change.",
+            "script": "ध्यान दें। जयपुर जाने वाली ट्रेन प्लेटफ़ॉर्म सात से रवाना होगी। समय है शाम आठ बजकर दस मिनट।"
+          }
+        ]
       }
     ],
     "tool_href": "/tts/hindi-text-to-speech-india",
@@ -99,7 +138,7 @@
   },
   {
     "slug": "ai-voiceover-youtube",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "Planning an AI Voice-over for a YouTube Video",
     "description": "A practical checklist for writing, generating, editing, and reviewing synthetic narration for a video project.",
     "intro": "Synthetic narration can help with a draft or a finished video voice-over, but the creator still needs to write an original script and review the audio. A clear workflow makes pronunciation, editing, and permissions easier to manage.",
@@ -114,7 +153,14 @@
           "For a screen recording, plan three beats: open the project, select the export format, and save. Put one short line against each four-second window on your editor’s timeline. Generate each line separately so you can revise the one that runs long.",
           "Check the timing with the picture, then listen once with the screen off. If viewers need to hear which format to choose, say “Choose MP3 from the format menu.” Keep a small pause after the instruction so there is time to see the click. Shorten the line or trim the shot before increasing the speed."
         ],
-        "transcript": "Open your project. Choose MP3 from the format menu. Select Save to export."
+        "transcript": "Open your project. Choose MP3 from the format menu. Select Save to export.",
+        "audio_samples": [
+          {
+            "filename": "guide-video.mp3",
+            "label": "Continuous narration · Aria · 7.75 s",
+            "note": "This single take leaves 4.25 seconds of a twelve-second capture for silent screen action. That total tells you nothing about where the clicks land. Mark the moment the format menu opens and check that viewers can see MP3 when the voice names it."
+          }
+        ]
       }
     ],
     "tool_href": "/",
@@ -123,7 +169,7 @@
   },
   {
     "slug": "voice-customization-guide",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "How to Adjust Text-to-Speech Speed, Pitch, and Style",
     "description": "Understand common speech controls and use a simple listening process to find settings that suit your script.",
     "intro": "Speech controls can change how a narration feels, but more adjustment is not always better. Start with a natural baseline, change one setting at a time, and listen to the same sentence after each change.",
@@ -138,7 +184,19 @@
           "Generate the sample with your usual voice and default speed. Make a second copy with a small speed change, holding pitch, style and volume steady. Ask someone to write down the digits after one play of each file.",
           "If both versions are easy to follow, choose the one that fits the space in your project. If either sounds rushed, split the digits into groups or add a pause by inserting a sentence break before the code. Repeat the listening test before touching the pitch control."
         ],
-        "transcript": "Your confirmation code is four, eight, two, six. Keep this code with your receipt."
+        "transcript": "Your confirmation code is four, eight, two, six. Keep this code with your receipt.",
+        "audio_samples": [
+          {
+            "filename": "guide-speed-default.mp3",
+            "label": "Aria at 1.00× · 6.86 s",
+            "note": "Fits a seven-second slot with only 0.14 seconds left. Check that the last word survives the cut."
+          },
+          {
+            "filename": "guide-speed-slow.mp3",
+            "label": "Aria at 0.85× · 8.06 s",
+            "note": "Slowing the same voice added 1.20 seconds. For a seven-second slot, try moving the receipt reminder into the following screen. Keep the digits together."
+          }
+        ]
       }
     ],
     "tool_href": "/",
@@ -147,13 +205,11 @@
   },
   {
     "slug": "free-vs-paid-tts-tools",
-    "updated": "10 December 2026",
-    "title": "Free and Paid Text-to-Speech Tools: What to Compare",
-    "description": "Compare TTS services by voice coverage, usage limits, privacy, rights, reliability, and support instead of marketing claims alone.",
-    "intro": "A free browser tool and a paid speech service can serve different jobs. Compare them against the work you need to do: the languages required, how much audio you generate, whether you need an API, and what support or rights your project needs.",
+    "updated": "25 December 2026",
+    "title": "How to Evaluate a Text-to-Speech Tool by Listening",
+    "description": "Compare two recordings of one script, score three spoken details and estimate the cost of corrections for your own project.",
+    "intro": "Try this short listening test before choosing a speech service. Both recordings come from VoicePro. They illustrate how to evaluate a voice. You can use the same script to test any free or paid plan you are considering.",
     "sections": [
-      {"heading": "Start with the workload", "paragraphs": ["For occasional drafts, a browser-based tool may be enough. A team producing regular content may need saved projects, batch processing, an API, service guarantees, or centralized billing. Write down the expected number of characters or audio minutes before comparing plans."], "bullets": []},
-      {"heading": "Compare the details that affect your output", "paragraphs": ["Test the same paragraph in each service and listen for pronunciation and consistency. Check whether your languages and regional voices are supported, what output formats are offered, how rate limits work, and whether the tool handles the length of your scripts."], "bullets": ["Available languages and regional voice profiles.", "Character limits, quotas, and overage charges.", "Commercial-use terms and attribution requirements.", "Privacy, retention, and provider subprocessors.", "Availability, support, and API documentation."]},
       {
         "heading": "Listen to the same script in two voices",
         "paragraphs": [
@@ -162,28 +218,63 @@
         ],
         "transcript": "On Tuesday at 9:05 a.m., bring two copies of the access form. The fee is $12.50. Need help? Ask at the front desk.",
         "audio_samples": [
-          {"label": "Aria, US English", "filename": "guide-compare-aria.mp3", "note": "Measured duration: 12.3 seconds."},
-          {"label": "Guy, US English", "filename": "guide-compare-guy.mp3", "note": "Measured duration: 11.7 seconds."}
+          {
+            "label": "Aria, US English",
+            "filename": "guide-compare-aria.mp3",
+            "note": "Measured duration: 12.3 seconds."
+          },
+          {
+            "label": "Guy, US English",
+            "filename": "guide-compare-guy.mp3",
+            "note": "Measured duration: 11.7 seconds."
+          }
         ]
       },
-      {"heading": "Calculate total cost", "paragraphs": ["A plan's headline price may not include usage overages, storage, team seats, or the time required to edit poor output. Estimate a typical month using your real workload. Recheck current pricing directly with each provider because plans can change."], "bullets": []},
-      {"heading": "Budget for revisions", "paragraphs": ["A team shipping eight scripts of 2,500 characters each starts with 20,000 characters. If each script takes an initial generation and one full rerecording, plan for 40,000 characters before any extra previews. Some providers bill revisions or previews separately. Run a paid trial on one representative script and compare the total time needed to get usable audio."], "bullets": []},
-      {"heading": "Choose based on evidence", "paragraphs": ["Create a short test that includes your real language, names, numbers, and punctuation. Keep the source text and generated audio, then compare quality and workflow fit. VoicePro's browser studio can be used to test a short sample without an account; check the live interface for current limits and options. No tool is automatically the best choice for every project."], "bullets": []},
       {
-        "heading": "Measure the cost of revisions in a small trial",
+        "heading": "Score the first play",
         "paragraphs": [
-          "Suppose your workflow needs ten finished clips a week and each clip takes two generation attempts on average. Compare services using twenty weekly generations as your starting estimate. If a provider charges by character rather than by clip, measure the text you submit across both drafts, including passages you regenerate after correcting a name.",
-          "During the trial, record how long it takes to correct one line and export it again. Mark separately whether the plan covers the licence, format, and locale you need. Use the same short script on both services so the listening score and the revision effort relate to the same task."
+          "Give each take one point for each correct detail. The answers are 9:05 a.m., two copies and $12.50. Keep the first score even if a replay helps. A visitor may only hear a lobby announcement once.",
+          "If the two voices tie, make one correction to the script. Replace “$12.50” with “twelve dollars and fifty cents” and ask a new listener to repeat the fee. For a timed announcement, also record the duration. The two original files differ by roughly half a second."
+        ]
+      },
+      {
+        "heading": "Compare the details that affect your output",
+        "paragraphs": [
+          "Test the same paragraph in each service and listen for pronunciation and consistency. Check whether your languages and regional voices are supported, what output formats are offered, how rate limits work, and whether the tool handles the length of your scripts."
+        ],
+        "bullets": [
+          "Available languages and regional voice profiles.",
+          "Character limits, quotas, and overage charges.",
+          "Commercial-use terms and attribution requirements.",
+          "Privacy, retention, and provider subprocessors.",
+          "Availability, support, and API documentation."
+        ]
+      },
+      {
+        "heading": "Budget for revisions",
+        "paragraphs": [
+          "A team shipping eight scripts of 2,500 characters each starts with 20,000 characters. If each script takes an initial generation and one full rerecording, plan for 40,000 characters before any extra previews. Some providers bill revisions or previews separately. Run a paid trial on one representative script and compare the total time needed to get usable audio."
+        ],
+        "bullets": []
+      },
+      {
+        "heading": "Keep a record of the trial",
+        "paragraphs": [
+          "For each candidate, save the voice name, locale, first-play score, finished duration and number of revisions. Keep a link to the applicable licence alongside the export. A high listening score will not tell you whether a plan covers a commercial recording."
         ]
       }
     ],
     "tool_href": "/",
     "tool_label": "Test a short sample in VoicePro",
-    "related": ["convert-text-to-mp3-free", "100-languages-and-voices-guide", "voice-customization-guide"]
+    "related": [
+      "convert-text-to-mp3-free",
+      "100-languages-and-voices-guide",
+      "voice-customization-guide"
+    ]
   },
   {
     "slug": "tts-for-accessibility",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "Using Text-to-Speech in Accessible Learning and Websites",
     "description": "Use speech as an additional way to access content while preserving readable text, useful controls, and keyboard support.",
     "intro": "Text-to-speech can give people another way to consume written material, but a generated audio file should complement accessible text rather than replace it. Design the workflow so listeners can choose when to play, pause, stop, and revisit the original words.",
@@ -198,7 +289,14 @@
           "Put the full announcement in readable text beside its player. Tab from the heading area to the native browser audio controls, start playback, and find pause without moving to a different page. Then use the page without audio and check that the reader can still find the date, location, and action.",
           "Ask someone to listen while the page is zoomed in. If the control or transcript is hard to reach, put them in the same section and replace a vague link such as “click here” with “Read the lab closure notice.”"
         ],
-        "transcript": "The computer lab will close at four today. Use the second-floor study room after four."
+        "transcript": "The computer lab will close at four today. Use the second-floor study room after four.",
+        "audio_samples": [
+          {
+            "filename": "guide-library.mp3",
+            "label": "Lab closure notice · Aria · 6.62 s",
+            "note": "The text says “today” and “four”. For a notice people may read tomorrow, state an explicit date and whether the lab closes at 4 a.m. or 4 p.m. Update the written notice and audio together."
+          }
+        ]
       }
     ],
     "tool_href": "/",
@@ -247,7 +345,7 @@
   },
   {
     "slug": "marathi-text-to-speech-guide",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "Marathi Text-to-Speech: Script and Listening Tips",
     "description": "Prepare Marathi text in Devanagari, choose the Marathi locale, and review names and numbers in a short generated sample.",
     "intro": "When creating Marathi narration, use the Marathi locale and prepare the text in the script intended for your audience. A short listening check helps catch pronunciation issues before you generate or publish a longer recording.",
@@ -260,10 +358,24 @@
       {
         "heading": "Prepare an announcement with a changed date",
         "paragraphs": [
-          "Generate the sample below in Marathi (India). Then swap “बुधवारी” for the actual weekday and replace “दहा वाजता” with the new time. Keep the school name and room number fixed so you can check the two details that changed.",
-          "Have a Marathi speaker listen once and write down the weekday, time and room. If the room number gets lost, move it into its own short sentence. Keep the written schedule available to listeners as well."
+          "A school has moved a meeting from Wednesday to Friday. Listen for “बुधवारी” in the first take and “शुक्रवारी” in the second. The two files use the same Marathi voice at normal speed.",
+          "Check the day, time and room against the new invitation before sending the clip. If you share it in a school group, put the full date in the accompanying message so a forwarded notice still makes sense next week."
         ],
-        "transcript": "पालकांची बैठक बुधवारी सकाळी दहा वाजता आहे. कृपया पहिल्या मजल्यावरील खोली क्रमांक तीनमध्ये या."
+        "transcript": "पालकांची बैठक बुधवारी सकाळी दहा वाजता आहे. कृपया पहिल्या मजल्यावरील खोली क्रमांक तीनमध्ये या.",
+        "lang": "mr",
+        "audio_samples": [
+          {
+            "filename": "guide-marathi-room.mp3",
+            "label": "Aarohi · Original meeting · 8.71 s",
+            "note": "The first version says Wednesday. Keep a copy of this text until the schedule change is confirmed."
+          },
+          {
+            "filename": "guide-marathi-friday.mp3",
+            "label": "Aarohi · Rescheduled meeting · 8.86 s",
+            "note": "Only the weekday changed. Friday replaces Wednesday. The time is still 10 a.m. and the room is still number three. The exports differ by only 0.14 seconds, so use the weekday in your filename.",
+            "script": "पालकांची बैठक शुक्रवारी सकाळी दहा वाजता आहे. कृपया पहिल्या मजल्यावरील खोली क्रमांक तीनमध्ये या."
+          }
+        ]
       }
     ],
     "tool_href": "/tts/marathi-text-to-speech-india",
@@ -272,7 +384,7 @@
   },
   {
     "slug": "tts-for-podcasters",
-    "updated": "10 December 2026",
+    "updated": "25 December 2026",
     "title": "Using Text-to-Speech in a Podcast Workflow",
     "description": "Plan, generate, edit, and review synthetic narration for podcast segments while keeping rights and listener expectations in view.",
     "intro": "Text-to-speech can be useful for a draft, a short announcement, or a narrated segment. A podcast still needs editorial judgment: the script, voice, edits, and disclosure choices should fit the show and its audience.",
@@ -287,7 +399,14 @@
           "Try the sample below as an outro. Record the exact episode number as text in the show notes so the listener can open the link instead of remembering the address. Play the outro once on a phone and check whether you can repeat the action it asks you to take.",
           "When you replace an episode number, regenerate only that outro segment. Listen to the transition into your music and check that the name and number are still intelligible at the same setting as the main episode."
         ],
-        "transcript": "You can find the script and the sources in the notes for episode twelve."
+        "transcript": "You can find the script and the sources in the notes for episode twelve.",
+        "audio_samples": [
+          {
+            "filename": "guide-podcast.mp3",
+            "label": "Episode twelve outro · Aria · 4.56 s",
+            "note": "In a five-second closing slot this leaves 0.44 seconds before the cut. If episode thirteen needs a longer credit, move the credit earlier and keep the directions to the notes at the end."
+          }
+        ]
       }
     ],
     "tool_href": "/",

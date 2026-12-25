@@ -44,15 +44,43 @@ class VoiceProRoutesTest(unittest.TestCase):
         self.assertIn(b'googletagmanager.com/gtag/js?id=AW-18643044300', response.data)
         self.assertIn(b"gtag('config', 'AW-18643044300')", response.data)
         self.assertIn(b"'send_to': 'AW-18643044300/hPbICIO2vdAdEMyP2blF'", response.data)
-        self.assertIn(b'burdensome-border.com/b/XXV-sqd.G', response.data)
-        self.assertIn(b'burdensome-border.com/bIXVVjsDd.GDli0uYoWucj', response.data)
-        self.assertEqual(response.data.count(b'https://idolizedoffice.com/wv6cGS'), 2)
         self.assertIn(b'id="site-mobile-menu"', response.data)
         self.assertIn(b'aria-controls="site-mobile-menu"', response.data)
         self.assertIn(b'id="studio-guide"', response.data)
         self.assertIn(b'id="app"', response.data)
         self.assertIn(b'href="/languages"', response.data)
         self.assertIn(b'Voice Library', response.data)
+
+    def test_generate_is_free_of_ad_redirects(self):
+        html = self.client.get('/').get_data(as_text=True)
+        for domain in ('idolizedoffice.com', 'burdensome-border.com'):
+            self.assertNotIn(domain, html)
+        buttons = re.findall(r'<button id="gen-btn"[^>]+>', html)
+        self.assertEqual(len(buttons), 2)  # initial markup and JS-rendered studio
+        for button in buttons:
+            self.assertIn('onclick="doGenerate()"', button)
+
+    def test_studio_only_offers_supported_locales(self):
+        html = self.client.get('/').get_data(as_text=True)
+        options = html.split('languages: [', 1)[1].split(']', 1)[0]
+        codes = re.findall(r"code: '([^']+)'", options)
+        self.assertCountEqual(codes, app_module.SUPPORTED_TTS_LANGUAGES)
+        self.assertCountEqual(codes, [entry['code'] for entry in _PSEO_MANIFEST])
+        self.assertNotIn('${S.languages.length}', html.split('</main>', 1)[0])
+
+    def test_studio_and_guides_offer_playable_examples(self):
+        paths = ['/'] + ['/blog/' + a['slug'] for a in app_module._BLOG_ARTICLES]
+        for path in paths:
+            with self.subTest(path=path):
+                html = self.client.get(path).get_data(as_text=True)
+                files = re.findall(r'src="(/samples/[^"]+\.mp3)"', html)
+                self.assertTrue(files)
+                self.assertIn('<blockquote', html)
+                for sample in files:
+                    with self.client.get(sample, headers={'Range': 'bytes=0-63'}) as audio:
+                        self.assertEqual(audio.status_code, 206)
+                        self.assertEqual(audio.mimetype, 'audio/mpeg')
+                        self.assertEqual(len(audio.data), 64)
 
     def test_homepage_keeps_visitor_counts_in_private_dashboard(self):
         home = self.client.get('/')

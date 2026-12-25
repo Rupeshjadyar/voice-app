@@ -1,7 +1,7 @@
 // VoicePro TTS — Service Worker v2.0
 // Caches static assets for offline/fast loading
 
-const CACHE_NAME = 'voicepro-v2.4';
+const CACHE_NAME = 'voicepro-v2.5';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -25,7 +25,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith("voicepro-") && k !== CACHE_NAME).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -38,6 +38,8 @@ self.addEventListener('fetch', event => {
 
   // Let the browser handle admin authentication and keep private responses out of the cache.
   if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/samples/') ||
     url.pathname === '/admin' ||
     url.pathname.startsWith('/admin/') ||
     url.pathname === '/admin_dashboard' ||

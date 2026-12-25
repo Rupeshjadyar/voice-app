@@ -1,0 +1,42 @@
+<style>
+  #listening-test { width:min(844px,calc(100% - 36px)); margin:12px auto 0; scroll-margin-top:92px; color:var(--txt2); line-height:1.65 }
+  #listening-test h2 { font-size:clamp(1.45rem,4vw,2rem); line-height:1.25; color:var(--txt); margin:6px 0 12px }
+  #listening-test .takes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px; margin:20px 0 }
+  #listening-test figure { margin:0; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--card); display:flex; flex-direction:column; gap:14px; min-width:0 }
+  #listening-test figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; color:var(--txt); font-weight:700 }
+  #listening-test small { color:var(--a1); font-size:.86rem; font-variant-numeric:tabular-nums }
+  #listening-test blockquote { margin:0; flex:1; font-size:1.12rem; line-height:1.75 }
+  #listening-test audio { width:100%; height:42px }
+  #listening-test button { cursor:pointer; border:1px solid var(--borderH); border-radius:10px; background:var(--panel); color:var(--a1); padding:12px; font:inherit; font-weight:700 }
+  #listening-test button:hover { border-color:var(--a1) }
+  #listening-test a { color:var(--a1); text-decoration:underline; text-underline-offset:3px }
+</style>
+<section id="listening-test" aria-labelledby="takes-title">
+  <small>Hindi · Swara · 1.00× speed</small>
+  <h2 id="takes-title">Can you catch the gate and departure time?</h2>
+  <p>Listen to this bus announcement twice. In the first take, the time comes before the gate. In the second, the gate comes first and the time gets its own sentence.</p>
+  <div class="takes">
+    {% for title, seconds, filename, script in [
+      ('A · One sentence', '6.41', 'studio-hi-compact.mp3', 'आपकी बस शाम पाँच बजकर पैंतालीस मिनट पर गेट नंबर चार से निकलेगी।'),
+      ('B · Two sentences', '7.94', 'studio-hi-split.mp3', 'आपकी बस गेट नंबर चार से निकलेगी। समय है शाम पाँच बजकर पैंतालीस मिनट।')
+    ] %}
+    <figure>
+      <figcaption>{{ title }} <small>{{ seconds }} s</small></figcaption>
+      <audio controls preload="none" aria-label="Hindi announcement {{ title }}" src="{{ url_for('speech_sample', filename=filename) }}"></audio>
+      <blockquote lang="hi">{{ script }}</blockquote>
+      <button type="button" onclick="loadHindiExample(this)">Edit take {{ title[0] }} in the studio</button>
+    </figure>
+    {% endfor %}
+  </div>
+  <p><strong>Gate 4, 5:45 p.m.</strong> Both takes give the same details. For a seven-second slot, A fits with about 0.6 seconds to spare. B runs almost a second over. If you have eight seconds, try B and check whether a listener remembers the time after one play.</p>
+  <p>Try changing just the gate number. Keep the voice and speed fixed, then check the new duration before replacing your recording.</p>
+  <p><a href="/blog/hindi-text-to-speech-guide">Hindi platform announcements</a> · <a href="/blog/marathi-text-to-speech-guide">Marathi school notices</a> · <a href="/blog/voice-customization-guide">English speed test</a></p>
+</section>
+<script>
+  const takes = document.querySelectorAll('#listening-test audio');
+  for (const take of takes) {
+    take.addEventListener('play', () => {
+      for (const other of takes) if (other !== take) other.pause();
+    });
+  }
+</script>

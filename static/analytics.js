@@ -47,12 +47,12 @@
     if (choice === 'accepted') recordVisit();
   }
 
-  function showPanel() {
+  function showPanel(settingsButton) {
     if (panel || !document.body) return;
     panel = document.createElement('section');
-    panel.setAttribute('role', 'dialog');
+    panel.tabIndex = -1;
     panel.setAttribute('aria-label', 'Anonymous visit statistics choice');
-    panel.style.cssText = 'position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:620px;margin:auto;padding:18px 20px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#172033;box-shadow:0 12px 42px rgba(15,23,42,.24);font:14px/1.5 system-ui,sans-serif;';
+    panel.style.cssText = 'box-sizing:border-box;width:calc(100% - 32px);max-width:620px;margin:24px auto;scroll-margin-top:96px;padding:18px 20px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#172033;font:14px/1.5 system-ui,sans-serif;';
 
     const heading = document.createElement('strong');
     heading.textContent = 'Help us count visits?';
@@ -78,7 +78,12 @@
     reject.addEventListener('click', () => dismissPanel('rejected'));
     actions.append(policy, accept, reject);
     panel.append(heading, copy, actions);
-    document.body.appendChild(panel);
+    const settings = settingsButton || document.querySelector('[data-analytics-settings]');
+    const anchor = document.querySelector('#studio-guide, .article .related, footer');
+    if (settings) settings.after(panel);
+    else if (anchor) anchor.before(panel);
+    else document.body.appendChild(panel);
+    if (settingsButton) panel.focus();
   }
 
   function initialize() {
@@ -95,7 +100,7 @@
     try { localStorage.removeItem(consentKey); } catch (_) {}
     if (panel) panel.remove();
     panel = null;
-    showPanel();
+    showPanel(settingsButton);
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });

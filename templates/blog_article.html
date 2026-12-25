@@ -46,7 +46,7 @@
       <section><h2>{{ section.heading }}</h2>
         {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
         {% if section.transcript %}
-        <blockquote class="sample-transcript">{{ section.transcript }}</blockquote>
+        <blockquote class="sample-transcript" lang="{{ section.lang|default('en') }}">{{ section.transcript }}</blockquote>
         {% endif %}
         {% for sample in section.audio_samples|default([]) %}
         <figure class="audio-sample">
@@ -55,13 +55,14 @@
             <source src="{{ url_for('speech_sample', filename=sample.filename) }}" type="audio/mpeg">
             <a href="{{ url_for('speech_sample', filename=sample.filename) }}">Open the MP3 sample</a>
           </audio>
+          {% if sample.script %}<blockquote class="sample-transcript" lang="{{ section.lang|default('en') }}">{{ sample.script }}</blockquote>{% endif %}
           {% if sample.note %}<p>{{ sample.note }}</p>{% endif %}
         </figure>
         {% endfor %}
         {% if section.bullets %}<ul>{% for bullet in section.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
       </section>
       {% endfor %}
-      <div class="cta"><p><strong>Try the workflow:</strong> {{ article.tool_label }}.</p><a class="button" href="{{ article.tool_href }}">{{ article.tool_label }}</a></div>
+      <div class="cta"><a class="button" href="{{ article.tool_href }}">{{ article.tool_label }}</a></div>
       <section class="related"><h2>Related guides</h2><ul>{% for item in related_articles %}<li><a href="/blog/{{ item.slug }}">{{ item.title }}</a></li>{% endfor %}<li><a href="/languages">Browse language and regional options</a></li></ul></section>
     </article>
   </main>

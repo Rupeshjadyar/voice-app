@@ -30,10 +30,10 @@
   <main class="wrap">
     <p class="eyebrow">VoicePro guides</p>
     <h1>Text-to-speech guides and tutorials</h1>
-    <p class="lead">Practical help for preparing scripts, choosing a language and voice, reviewing generated audio, and making speech workflows clearer for listeners.</p>
+    <p class="lead">Listen to real studio exports alongside their scripts. Compare voices, time a video narration or check a Hindi or Marathi announcement before sharing it.</p>
     <section class="grid" aria-label="All guides">
       {% for article in articles %}
-      <a class="card" href="/blog/{{ article.slug }}"><h2>{{ article.title }}</h2><p>{{ article.description }}</p><span class="read">Read guide →</span></a>
+      <a class="card" href="/blog/{{ article.slug }}"><h2>{{ article.title }}</h2><p>{{ article.description }}</p><span class="read">Listen and read →</span></a>
       {% endfor %}
     </section>
   </main>
